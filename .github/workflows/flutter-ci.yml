@@ -30,6 +30,9 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Patch legacy WebView ProGuard rule for AGP 9
+        run: bash tool/patch_android_webview.sh
+
       - name: Download CC0 3D illustrations
         run: bash tool/download_3d_art.sh
 
