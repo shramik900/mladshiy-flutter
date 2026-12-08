@@ -55,12 +55,12 @@ class MladshiyApp extends StatelessWidget {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colors,
-      scaffoldBackgroundColor: highContrast ? Colors.white : _canvas,
+      scaffoldBackgroundColor: highContrast ? Colors.white : Colors.transparent,
       textTheme: text,
       visualDensity: VisualDensity.standard,
       splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
-        backgroundColor: highContrast ? Colors.white : _canvas,
+        backgroundColor: highContrast ? Colors.white : Colors.transparent,
         foregroundColor: _ink,
         centerTitle: false,
         elevation: 0,
@@ -137,6 +137,15 @@ class MladshiyApp extends StatelessWidget {
         contentTextStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: ZoomPageTransitionsBuilder(),
+          TargetPlatform.linux: ZoomPageTransitionsBuilder(),
+        },
+      ),
       dividerTheme: DividerThemeData(color: colors.outlineVariant),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colors.primary,
@@ -152,6 +161,16 @@ class MladshiyApp extends StatelessWidget {
         theme: _buildTheme(highContrast: false),
         highContrastTheme: _buildTheme(highContrast: true),
         themeMode: ThemeMode.system,
+        builder: (context, child) => DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFF1FAFF), Color(0xFFF6F3FF), Color(0xFFFFF8EE)],
+            ),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: const HomeScreen(),
       );
 }

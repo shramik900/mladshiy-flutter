@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'sound_service.dart';
-
 enum MascotMood { happy, thinking, cheering, gentle }
 
 /// Original vector mascot. It is drawn locally and needs no external assets.
 class MladshiyMascot extends StatefulWidget {
-  const MladshiyMascot({super.key, this.size = 124, this.mood = MascotMood.gentle, this.animate = true, this.onTap});
+  const MladshiyMascot({super.key, this.size = 124, this.mood = MascotMood.gentle, this.animate = true});
   final double size;
   final MascotMood mood;
   final bool animate;
-  final VoidCallback? onTap;
 
   @override
   State<MladshiyMascot> createState() => _MladshiyMascotState();
@@ -36,21 +33,6 @@ class _MladshiyMascotState extends State<MladshiyMascot>
         MascotMood.gentle => 1,
       };
 
-  Future<void> _react() async {
-    await SoundService.tap();
-    if (widget.onTap != null) {
-      widget.onTap!();
-      return;
-    }
-    final message = switch (widget.mood) {
-      MascotMood.cheering => 'Ура! Ты отлично справляешься!',
-      MascotMood.thinking => 'Давай подумаем вместе. У тебя получится!',
-      MascotMood.happy => 'Привет! Я Луми. Давай играть и узнавать новое!',
-      MascotMood.gentle => 'Я рядом и помогу, если будет трудно.',
-    };
-    await SoundService.speak(message);
-  }
-
   @override
   Widget build(BuildContext context) => Semantics(
         label: switch (widget.mood) {
@@ -60,12 +42,7 @@ class _MladshiyMascotState extends State<MladshiyMascot>
           MascotMood.gentle => 'Луми, дружелюбный помощник',
         },
         image: true,
-        button: true,
-        onTap: _react,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _react,
-          child: AnimatedBuilder(
+        child: AnimatedBuilder(
           animation: _breath,
           builder: (context, child) {
             final breathScale = widget.animate ? 1 + (_breath.value * .018) : 1;
@@ -86,7 +63,6 @@ class _MladshiyMascotState extends State<MladshiyMascot>
               ),
             );
           },
-          ),
         ),
       );
 }

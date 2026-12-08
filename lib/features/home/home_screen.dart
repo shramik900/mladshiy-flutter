@@ -80,10 +80,10 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 8),
               Text('$_stars звёзд', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF24445B))),
             ]);
-            final start = FilledButton.icon(
+            final start = ClayButton(
+              label: 'Начать',
+              icon: Icons.play_arrow_rounded,
               onPressed: () => _open(LearningScreen(ageBand: _ageBand)),
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: const Text('Начать'),
             );
             if (constraints.maxWidth < 330) {
               return Column(

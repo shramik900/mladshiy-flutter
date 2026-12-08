@@ -22,24 +22,6 @@ class SoundService {
     }
   }
 
-  /// Speech can be disabled independently from click and reward sound effects.
-  static Future<bool> get readingEnabled async {
-    try {
-      final preferences = await SharedPreferences.getInstance();
-      return preferences.getBool('reading_enabled') ?? true;
-    } catch (_) {
-      return true;
-    }
-  }
-
-  static Future<void> setReadingEnabled(bool value) async {
-    try {
-      final preferences = await SharedPreferences.getInstance();
-      await preferences.setBool('reading_enabled', value);
-    } catch (_) {}
-    if (!value) await stopSpeech();
-  }
-
   static Future<double> get volume async {
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -169,7 +151,7 @@ class SoundService {
     double? rate,
     String? recordingAsset,
   }) async {
-    if (text.trim().isEmpty || !await enabled || !await readingEnabled) return;
+    if (text.trim().isEmpty || !await enabled) return;
     if (recordingAsset != null && recordingAsset.isNotEmpty) {
       try {
         await rootBundle.load('assets/voice/$recordingAsset');
