@@ -161,8 +161,8 @@ class _AdventureWorldMap extends StatelessWidget {
             const Positioned(left: -35, top: 42, child: _MapIsland(width: 210, height: 118, color: Color(0xFF86CFA8))),
             const Positioned(right: -24, top: 110, child: _MapIsland(width: 190, height: 130, color: Color(0xFF78C49A))),
             const Positioned(left: 64, bottom: -34, child: _MapIsland(width: 245, height: 120, color: Color(0xFF70BE91))),
-            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _AdventurePathPainter()))),
             Positioned(left: 38, right: 38, bottom: -22, child: SizedBox(height: 190, child: Local3DModel(assetPath: 'assets/models/water-island.glb', enabled: enable3D, rotationSpeed: 3, fallback: const _MapIsland(width: 245, height: 120, color: Color(0xFF70BE91))))),
+            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _AdventurePathPainter()))),
             Positioned(left: 18, top: 28, child: _WorldStop(
               title: 'Домик Луми',
               unlocked: true,
@@ -293,8 +293,9 @@ class _AdventurePathPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final path = Path()
       ..moveTo(size.width * .16, size.height * .25)
-      ..cubicTo(size.width * .30, size.height * .32, size.width * .30, size.height * .55, size.width * .49, size.height * .58)
-      ..cubicTo(size.width * .70, size.height * .62, size.width * .66, size.height * .30, size.width * .86, size.height * .25);
+      ..cubicTo(size.width * .25, size.height * .24, size.width * .27, size.height * .45, size.width * .38, size.height * .50)
+      ..cubicTo(size.width * .52, size.height * .57, size.width * .67, size.height * .78, size.width * .86, size.height * .78)
+      ..cubicTo(size.width * .92, size.height * .62, size.width * .86, size.height * .42, size.width * .86, size.height * .25);
 
     final shadow = Paint()
       ..color = const Color(0x334B8068)
@@ -327,7 +328,8 @@ class _AdventurePathPainter extends CustomPainter {
     final markerPaint = Paint()..color = const Color(0xFFFFD56D);
     for (final point in <Offset>[
       Offset(size.width * .16, size.height * .25),
-      Offset(size.width * .49, size.height * .58),
+      Offset(size.width * .38, size.height * .50),
+      Offset(size.width * .86, size.height * .78),
       Offset(size.width * .86, size.height * .25),
     ]) {
       canvas.drawCircle(point, 8, Paint()..color = Colors.white);
