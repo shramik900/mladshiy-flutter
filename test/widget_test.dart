@@ -122,6 +122,8 @@ void main() {
   });
 
   testWidgets('Lumi world exposes exploration places and animal discovery', (tester) async {
+    // This screen uses the app-wide language notifier rather than MaterialApp.locale.
+    AppLanguage.locale.value = const Locale('ru');
     await tester.pumpWidget(
       testApp(const LumiWorldScreen(ageBand: AgeBand.threeToFour, enable3D: false)),
     );
