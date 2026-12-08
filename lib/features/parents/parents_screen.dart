@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/parent_gate.dart';
 import '../../shared/sound_service.dart';
+import '../../shared/soft_card.dart';
 import '../learning/data/learning_content.dart';
 
 class ParentsScreen extends StatelessWidget {
@@ -316,16 +317,9 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
     );
   }
 
-  Widget _settingPanel({required Widget child}) => Container(
+  Widget _settingPanel({required Widget child}) => SoftCard(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFE3ECF4)),
-          boxShadow: const [
-            BoxShadow(color: Color(0x1229435B), blurRadius: 12, offset: Offset(0, 5)),
-          ],
-        ),
+        accentColor: const Color(0xFF8DAFD4),
         child: child,
       );
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/parent_gate.dart';
+import '../../shared/soft_card.dart';
 import '../learning/data/learning_content.dart';
 
 class ProgressScreen extends StatelessWidget {
@@ -49,7 +50,7 @@ class _ProgressContentState extends State<_ProgressContent> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Мои достижения')),
         body: ListView(padding: const EdgeInsets.all(20), children: [
-          Card(child: Padding(padding: const EdgeInsets.all(24), child: Column(children: [const Text('⭐', style: TextStyle(fontSize: 48)), Text('$_stars звёзд', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)), const Text('Каждая новая задача — маленькая победа!')]))),
+          SoftCard(accentColor: const Color(0xFFE6B84D), child: Padding(padding: const EdgeInsets.all(24), child: Column(children: [const Text('⭐', style: TextStyle(fontSize: 48)), Text('$_stars звёзд', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)), const Text('Каждая новая задача — маленькая победа!')]))),
           const SizedBox(height: 18),
           Text('Занятия по направлениям', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
@@ -57,7 +58,7 @@ class _ProgressContentState extends State<_ProgressContent> {
           const SizedBox(height: 18),
           Text('Игровые победы', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
+          SoftCard(accentColor: const Color(0xFF8DAFD4), child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
             Row(children: [const Icon(Icons.stars_rounded, color: Color(0xFFE5A900), size: 32), const SizedBox(width: 10), Expanded(child: Text('$_gameStars игровых звёзд', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)))]),
             const SizedBox(height: 6), Align(alignment: Alignment.centerLeft, child: Text('Завершено игр: $_gamesCompleted')),
             const Divider(height: 22),
@@ -76,9 +77,18 @@ class _ProgressContentState extends State<_ProgressContent> {
         ]),
       );
 
-  Widget _award(String emoji, String label, bool unlocked) => Container(
+  Widget _award(String emoji, String label, bool unlocked) => SoftCard(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: unlocked ? const Color(0xFFFFF3CD) : const Color(0xFFE9EDF3), borderRadius: BorderRadius.circular(16)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [Text(emoji, style: const TextStyle(fontSize: 22)), const SizedBox(width: 6), Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: unlocked ? const Color(0xFF705300) : Colors.black54))]),
+        radius: 18,
+        accentColor: unlocked ? const Color(0xFFE6B84D) : const Color(0xFFB7C4D4),
+        backgroundColor: unlocked ? const Color(0xFFFFF5D9) : const Color(0xFFF0F3F7),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(unlocked ? emoji : '🔒', style: const TextStyle(fontSize: 22)),
+            const SizedBox(width: 6),
+            Text(label, style: TextStyle(fontWeight: FontWeight.w800, color: unlocked ? const Color(0xFF705300) : Colors.black54)),
+          ],
+        ),
       );
 }
