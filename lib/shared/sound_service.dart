@@ -105,7 +105,9 @@ class SoundService {
     } catch (_) {}
   }
 
-  static Future<List<Map<String, String>>> availableRussianVoices() async {
+  static Future<List<Map<String, String>>> availableRussianVoices() => availableVoicesFor('ru');
+
+  static Future<List<Map<String, String>>> availableVoicesFor(String languageCode) async {
     await _configureSpeech();
     try {
       final rawVoices = await _tts.getVoices;
@@ -113,7 +115,7 @@ class SoundService {
       return rawVoices
           .whereType<Map<dynamic, dynamic>>()
           .map((voice) => voice.map((key, value) => MapEntry('$key', '$value')))
-          .where((voice) => (voice['locale'] ?? '').toLowerCase().startsWith('ru'))
+          .where((voice) => (voice['locale'] ?? '').toLowerCase().startsWith(languageCode.toLowerCase()))
           .toList();
     } catch (_) {
       return [];
@@ -136,7 +138,9 @@ class SoundService {
     try {
       final name = await selectedVoiceName;
       if (name == null || name.isEmpty) return;
-      final voices = await availableRussianVoices();
+      final preferences = await SharedPreferences.getInstance();
+      final language = preferences.getString('speech_language') ?? 'ru';
+      final voices = await availableVoicesFor(language);
       for (final voice in voices) {
         if (voice['name'] == name) {
           await _tts.setVoice({
@@ -150,7 +154,7 @@ class SoundService {
   }
 
   /// Selects the device TTS locale for child-facing prompts.
-  static Future<void> setLanguage(String languageCode) async {
+  static Future<bool> setLanguage(String languageCode) async {
     const locales = {'ru': 'ru-RU', 'tt': 'tt-RU', 'en': 'en-US'};
     final locale = locales[languageCode] ?? 'ru-RU';
     try {
@@ -159,14 +163,23 @@ class SoundService {
     } catch (_) {}
     await _configureSpeech();
     try {
+      final rawLanguages = await _tts.getLanguages;
+      if (rawLanguages is List) {
+        final installed = rawLanguages.any((value) =>
+            value.toString().toLowerCase().startsWith(languageCode.toLowerCase()));
+        if (!installed) {
+          try { await _tts.setLanguage('ru-RU'); } catch (_) {}
+          return false;
+        }
+      }
       await _tts.setLanguage(locale);
+      await _tts.setSpeechRate(await speechRate);
+      await _tts.setVolume(await volume);
+      _speechConfigured = true;
+      return true;
     } catch (_) {
-      try {
-        await _tts.setLanguage('ru-RU');
-        await _tts.setSpeechRate(await speechRate);
-        await _tts.setVolume(await volume);
-        _speechConfigured = true;
-      } catch (_) {}
+      try { await _tts.setLanguage('ru-RU'); } catch (_) {}
+      return false;
     }
   }
 
@@ -177,7 +190,11 @@ class SoundService {
         final preferences = await SharedPreferences.getInstance();
         final language = preferences.getString('speech_language') ?? 'ru';
         const locales = {'ru': 'ru-RU', 'tt': 'tt-RU', 'en': 'en-US'};
-        await _tts.setLanguage(locales[language] ?? 'ru-RU');
+        try {
+          await _tts.setLanguage(locales[language] ?? 'ru-RU');
+        } catch (_) {
+          await _tts.setLanguage('ru-RU');
+        }
         await _tts.setSpeechRate(await speechRate);
         await _tts.setVolume(await volume);
         _speechConfigured = true;

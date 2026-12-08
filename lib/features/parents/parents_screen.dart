@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../shared/parent_gate.dart';
 import '../../shared/sound_service.dart';
 import '../../shared/soft_card.dart';
+import '../../shared/app_language.dart';
 import '../learning/data/learning_content.dart';
 
 class ParentsScreen extends StatelessWidget {
@@ -29,6 +30,8 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
   bool _reading = true;
   bool _calm = false;
   bool _hideGames = false;
+  String _language = 'ru';
+  bool _voiceLocaleAvailable = true;
   int _minutes = 30;
   double _volume = 1;
   double _speechRate = .42;
@@ -62,6 +65,7 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
       _reading = p.getBool('reading_enabled') ?? true;
       _calm = p.getBool('calm_mode') ?? false;
       _hideGames = p.getBool('hide_games') ?? false;
+      _language = p.getString('app_language') ?? 'ru';
       _minutes = (p.getInt('daily_minutes') ?? 30).clamp(10, 120).toInt();
       _volume = p.getDouble('sound_volume') ?? 1;
       _speechRate = p.getDouble('speech_rate') ?? .42;
@@ -76,12 +80,20 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
   }
 
   Future<void> _loadAvailableVoices(String savedVoice) async {
-    final voices = await SoundService.availableRussianVoices();
+    final voices = await SoundService.availableVoicesFor(_language);
     if (!mounted) return;
     setState(() {
       _voices = voices;
       _voiceName = voices.any((voice) => voice['name'] == savedVoice) ? savedVoice : '';
     });
+  }
+
+  Future<void> _selectLanguage(String code) async {
+    setState(() { _language = code; _voiceName = ''; _voices = []; });
+    await AppLanguage.setLanguage(code);
+    _voiceLocaleAvailable = await SoundService.setLanguage(code);
+    await _loadAvailableVoices('');
+    if (mounted) setState(() {});
   }
 
   Future<void> _save() async {
@@ -92,6 +104,8 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
     await p.setBool('reading_enabled', _reading);
     await p.setBool('calm_mode', _calm);
     await p.setBool('hide_games', _hideGames);
+    await p.setString('app_language', _language);
+    await SoundService.setLanguage(_language);
     await p.setInt('daily_minutes', _minutes);
     await SoundService.setEnabled(_sound);
     await SoundService.setReadingEnabled(_reading);
@@ -188,7 +202,7 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Настройки семьи')),
+      appBar: AppBar(title: Text(context.tr('Настройки семьи'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
         children: [
@@ -252,6 +266,15 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
             ),
           ),
           const SizedBox(height: 22),
+          _sectionTitle(context, 'Язык приложения'),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, children: [
+            for (final entry in const [('ru', 'Русский'), ('tt', 'Татарча'), ('en', 'English')])
+              ChoiceChip(label: Text(context.tr(entry.$2)), selected: _language == entry.$1, onSelected: (_) => _selectLanguage(entry.$1)),
+          ]),
+          if (!_voiceLocaleAvailable)
+            Padding(padding: const EdgeInsets.only(top: 6), child: Text(context.tr('Текст переведён. Для озвучки установи голосовой пакет выбранного языка в настройках Android.'), style: Theme.of(context).textTheme.bodySmall)),
+          const SizedBox(height: 18),
           _sectionTitle(context, 'Возрастная группа'),
           const SizedBox(height: 8),
           _ageOption(

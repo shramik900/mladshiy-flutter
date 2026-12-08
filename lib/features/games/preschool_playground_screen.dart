@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../shared/soft_card.dart';
 import '../../shared/sound_service.dart';
+import '../../shared/app_language.dart';
+import '../../shared/adaptive_difficulty.dart';
 
 /// Five tactile mini-worlds. Progress and gentle difficulty stay on device.
 class PreschoolPlaygroundScreen extends StatefulWidget {
@@ -13,21 +15,24 @@ class _PreschoolPlaygroundScreenState extends State<PreschoolPlaygroundScreen> {
   int _stars = 0, _completed = 0;
   String _language = 'ru';
   bool _loaded = false;
+  int _wordLevel = 1;
   static const _languages = {'ru': 'Русский', 'tt': 'Татарча', 'en': 'English'};
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() { _stars = p.getInt('playground_stars') ?? 0; _completed = p.getInt('playground_completed') ?? 0; _language = p.getString('app_language') ?? 'ru'; _loaded = true; });
+    setState(() { _stars = p.getInt('playground_stars') ?? 0; _completed = p.getInt('playground_completed') ?? 0; _language = p.getString('app_language') ?? 'ru'; _wordLevel = p.getInt('adaptive_word_builder_level') ?? 1; _loaded = true; });
     await SoundService.setLanguage(_language);
   }
   String _t(String ru, String tt, String en) => _language == 'tt' ? tt : _language == 'en' ? en : ru;
   Future<void> _setLanguage(String v) async {
     setState(() => _language = v);
-    final p = await SharedPreferences.getInstance();
-    await p.setString('app_language', v);
-    await SoundService.setLanguage(v);
+    await AppLanguage.setLanguage(v);
+    final voiceAvailable = await SoundService.setLanguage(v);
+    if (!voiceAvailable && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('Текст переключён. Голосовой пакет этого языка не установлен на устройстве.', 'Текст үзгәрде. Бу телнең тавыш пакеты җайланмада юк.', 'Text changed, but this language voice pack is not installed.'))));
+    }
     await SoundService.speak(_t('Привет! Давай играть!', 'Сәлам! Әйдә уйныйбыз!', 'Hello! Let us play!'));
   }
   Future<void> _reward() async {
@@ -46,7 +51,7 @@ class _PreschoolPlaygroundScreenState extends State<PreschoolPlaygroundScreen> {
     if (!_loaded) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     final games = <_PlayTile>[
       _PlayTile(_t('Весёлая ферма', 'Күңелле ферма', 'Happy farm'), _t('Посади, полей и собери урожай', 'Чәч, су сип һәм уңыш җый', 'Plant, water and harvest'), Icons.agriculture_rounded, const Color(0xFF70B987), _FarmGame(onComplete: _reward, t: _t)),
-      _PlayTile(_t('Конструктор слов', 'Сүзләр төзү', 'Word builder'), _t('Собери слово из букв', 'Хәрефләрдән сүз җый', 'Build a word from letters'), Icons.abc_rounded, const Color(0xFF68A9D7), _WordGame(onComplete: _reward, t: _t, level: _completed ~/ 3)),
+      _PlayTile(_t('Конструктор слов', 'Сүзләр төзү', 'Word builder'), _t('Собери слово из букв', 'Хәрефләрдән сүз җый', 'Build a word from letters'), Icons.abc_rounded, const Color(0xFF68A9D7), _WordGame(onComplete: _reward, t: _t, level: _wordLevel)),
       _PlayTile(_t('Музыкальная комната', 'Музыка бүлмәсе', 'Music room'), _t('Играй на клавишах и слушай ноты', 'Клавишаларда уйна һәм ноталарны тыңла', 'Tap keys and listen to notes'), Icons.music_note_rounded, const Color(0xFFE7A65D), _MusicGame(t: _t)),
       _PlayTile(_t('Маленькая лаборатория', 'Кечкенә лаборатория', 'Little lab'), _t('Исследуй и сортируй предметы', 'Предметларны өйрән һәм төркемлә', 'Explore and sort objects'), Icons.science_rounded, const Color(0xFF9A88D6), _LabGame(onComplete: _reward, t: _t)),
       _PlayTile(_t('Пазлы Луми', 'Луми пазллары', 'Lumi puzzles'), _t('Найди правильный порядок', 'Дөрес тәртипне тап', 'Find the right order'), Icons.extension_rounded, const Color(0xFFE1849B), _PuzzleGame(onComplete: _reward, t: _t)),

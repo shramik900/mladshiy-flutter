@@ -23,6 +23,15 @@ if permission not in text:
         1,
     )
 
+record_permission = 'android.permission.RECORD_AUDIO'
+if record_permission not in text:
+    text = text.replace(
+        '<application',
+        '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n'
+        '    <application',
+        1,
+    )
+
 if 'android:usesCleartextTraffic=' in text:
     text = re.sub(
         r'android:usesCleartextTraffic="[^"]*"',
@@ -49,4 +58,4 @@ for gradle in android/app/build.gradle.kts android/app/build.gradle; do
   fi
 done
 
-echo "Android configured for bundled GLB model viewer (minSdk 21)."
+echo "Android configured for GLB viewer and explicit push-to-talk microphone permission (minSdk 21)."
