@@ -124,9 +124,11 @@ void main() {
   testWidgets('Lumi world exposes exploration places and animal discovery', (tester) async {
     // This screen uses the app-wide language notifier rather than MaterialApp.locale.
     AppLanguage.locale.value = const Locale('ru');
+    expect(AppLanguage.translate('Лес друзей', AppLanguage.locale.value.languageCode), 'Лес друзей');
     await tester.pumpWidget(
       testApp(const LumiWorldScreen(ageBand: AgeBand.threeToFour, enable3D: false)),
     );
+    await tester.pump();
     expect(find.text('Большой мир Луми'), findsOneWidget);
     expect(find.text('Куда отправимся?'), findsOneWidget);
     expect(find.text('Лес друзей'), findsOneWidget);

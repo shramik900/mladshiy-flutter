@@ -67,7 +67,12 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<Locale>(
+        valueListenable: AppLanguage.locale,
+        builder: (context, _, __) => _buildWorld(context),
+      );
+
+  Widget _buildWorld(BuildContext context) {
     final stops = [
       ('Домик Луми', Icons.home_rounded, -.55, .25),
       ('Лес друзей', Icons.forest_rounded, .5, -.35),
