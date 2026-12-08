@@ -66,12 +66,25 @@ class _HomeScreenState extends State<HomeScreen> {
             ]);
           }),
           const SizedBox(height: 8),
-          Row(children: [
-            const Text('⭐', style: TextStyle(fontSize: 25)), const SizedBox(width: 8),
-            Text('$_stars звёзд', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF24445B))),
-            const Spacer(),
-            FilledButton.icon(onPressed: () => _open(LearningScreen(ageBand: _ageBand)), icon: const Icon(Icons.play_arrow_rounded), label: const Text('Начать')),
-          ]),
+          LayoutBuilder(builder: (context, constraints) {
+            final stars = Row(mainAxisSize: MainAxisSize.min, children: [
+              const Text('⭐', style: TextStyle(fontSize: 25)),
+              const SizedBox(width: 8),
+              Text('$_stars звёзд', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF24445B))),
+            ]);
+            final start = FilledButton.icon(
+              onPressed: () => _open(LearningScreen(ageBand: _ageBand)),
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: const Text('Начать'),
+            );
+            if (constraints.maxWidth < 330) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [stars, const SizedBox(height: 10), start],
+              );
+            }
+            return Row(children: [stars, const Spacer(), start]);
+          }),
         ]),
       ),
       const SizedBox(height: 18), Text('Выбери занятие', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)), const SizedBox(height: 10),
