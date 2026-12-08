@@ -82,7 +82,7 @@ void main() {
     await tester.tap(gamesButton);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 900));
-    expect(find.text('Играй и узнавай'), findsOneWidget);
+    expect(find.text('Игры Луми'), findsOneWidget);
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -144,7 +144,7 @@ void main() {
     await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Возрастная группа'), findsOneWidget);
+    expect(find.text('Настройки семьи'), findsOneWidget);
   });
 
   testWidgets('progress is protected by parent gate', (tester) async {
