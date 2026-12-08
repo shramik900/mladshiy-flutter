@@ -34,8 +34,8 @@ class _ProgressContentState extends State<_ProgressContent> {
     setState(() {
       _stars = p.getInt('stars') ?? 0;
       _counts = counts;
-      _gameStars = p.getInt('game_stars') ?? 0;
-      _gamesCompleted = p.getInt('games_completed') ?? 0;
+      _gameStars = (p.getInt('game_stars') ?? 0) + (p.getInt('playground_stars') ?? 0);
+      _gamesCompleted = (p.getInt('games_completed') ?? 0) + (p.getInt('playground_completed') ?? 0);
       _gameWins = {
         'Сортировка': p.getInt('game_sorting_wins') ?? 0,
         'Найди пары': p.getInt('game_pairs_wins') ?? 0,
