@@ -9,6 +9,7 @@ class SoundService {
 
   static final FlutterTts _tts = FlutterTts();
   static final AudioPlayer _effects = AudioPlayer();
+  static final AudioPlayer _voicePlayer = AudioPlayer();
   static bool _speechConfigured = false;
   static Future<void>? _configureFuture;
 
@@ -57,6 +58,7 @@ class SoundService {
       await stopSpeech();
       try {
         await _effects.stop();
+        await _voicePlayer.stop();
       } catch (_) {}
     }
   }
@@ -144,8 +146,22 @@ class SoundService {
     await _configureFuture;
   }
 
-  static Future<void> speak(String text, {double? rate}) async {
+  static Future<void> speak(
+    String text, {
+    double? rate,
+    String? recordingAsset,
+  }) async {
     if (text.trim().isEmpty || !await enabled) return;
+    if (recordingAsset != null && recordingAsset.isNotEmpty) {
+      try {
+        await rootBundle.load('assets/voice/$recordingAsset');
+        await _voicePlayer.setVolume(await volume);
+        await _voicePlayer.play(AssetSource('voice/$recordingAsset'));
+        return;
+      } catch (_) {
+        // Missing recording falls through to the installed Russian TTS voice.
+      }
+    }
     await _configureSpeech();
     if (!_speechConfigured) return;
     try {
@@ -161,6 +177,7 @@ class SoundService {
   static Future<void> playEffect(String assetPath) async {
     if (assetPath.trim().isEmpty || !await enabled) return;
     try {
+      await rootBundle.load('assets/$assetPath');
       await _effects.setVolume(await volume);
       await _effects.play(AssetSource(assetPath));
     } catch (_) {
@@ -171,6 +188,7 @@ class SoundService {
   static Future<void> stopSpeech() async {
     try {
       await _tts.stop();
+      await _voicePlayer.stop();
     } catch (_) {}
   }
 
