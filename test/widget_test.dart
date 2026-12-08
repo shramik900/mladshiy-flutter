@@ -68,8 +68,9 @@ void main() {
     final startButton = find.text('Начать');
     await tester.ensureVisible(startButton);
     await tester.tap(startButton);
-    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pumpAndSettle();
     expect(find.byType(LearningScreen), findsOneWidget);
+    expect(find.text('Выбери ответ'), findsOneWidget);
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 350));
 
