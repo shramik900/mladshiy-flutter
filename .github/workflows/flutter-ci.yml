@@ -45,6 +45,9 @@ jobs:
       - name: Generate Android platform
         run: flutter create --platforms=android --project-name=mladshiy --org=ru.mladshiy .
 
+      - name: Configure Android for local 3D viewer
+        run: bash tool/configure_android.sh
+
       - name: Build debug APK
         run: flutter build apk --debug
 
