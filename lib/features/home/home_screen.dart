@@ -31,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
   Future<void> _open(Widget page) async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     await _load();
   }
   @override
