@@ -40,7 +40,7 @@ class _LearningScreenState extends State<LearningScreen> {
 
   Future<void> _speak(String text) async {
     if (_soundEnabled) {
-      await SoundService.speak(text, rate: widget.ageBand == AgeBand.threeToFour ? .38 : .43);
+      await SoundService.speak(text);
     }
   }
 
@@ -191,6 +191,10 @@ class _LearningScreenState extends State<LearningScreen> {
                     ),
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(color: const Color(0xFFD8E9F1)),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x1829435B), blurRadius: 0, offset: Offset(0, 5)),
+                      BoxShadow(color: Color(0x1029435B), blurRadius: 16, offset: Offset(0, 8)),
+                    ],
                   ),
                   child: Column(
                     children: [
@@ -200,7 +204,7 @@ class _LearningScreenState extends State<LearningScreen> {
                         item.prompt,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
                               height: 1.3,
                             ),
                       ),
@@ -210,9 +214,7 @@ class _LearningScreenState extends State<LearningScreen> {
                 const SizedBox(height: 18),
                 Text(
                   'Выбери ответ',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 10),
                 ...List.generate(item.options.length, (i) {
@@ -244,12 +246,11 @@ class _LearningScreenState extends State<LearningScreen> {
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(color: border, width: 2),
                           boxShadow: [
-                            if (!_answered)
-                              const BoxShadow(
-                                color: Color(0x0D24445B),
-                                blurRadius: 8,
-                                offset: Offset(0, 3),
-                              ),
+                            BoxShadow(
+                              color: border.withValues(alpha: _answered ? .08 : .16),
+                              blurRadius: _answered ? 5 : 0,
+                              offset: Offset(0, _answered ? 2 : 4),
+                            ),
                           ],
                         ),
                         child: Material(
@@ -289,7 +290,7 @@ class _LearningScreenState extends State<LearningScreen> {
                                       item.options[i],
                                       style: TextStyle(
                                         fontSize: isYounger ? 21 : 19,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                   ),
@@ -314,10 +315,11 @@ class _LearningScreenState extends State<LearningScreen> {
                     duration: const Duration(milliseconds: 250),
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: isCorrect
-                          ? const Color(0xFFE5F6E9)
-                          : const Color(0xFFFFF3E2),
+                      color: isCorrect ? const Color(0xFFE5F6E9) : const Color(0xFFFFF3E2),
                       borderRadius: BorderRadius.circular(22),
+                      border: Border.all(
+                        color: isCorrect ? const Color(0xFFB9E4C4) : const Color(0xFFFFD8A7),
+                      ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,29 +329,17 @@ class _LearningScreenState extends State<LearningScreen> {
                         Expanded(
                           child: Text(
                             '${isCorrect ? 'Здорово!' : 'Ничего страшного!'} ${item.explanation}',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              height: 1.35,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: const TextStyle(fontSize: 16, height: 1.35),
                           ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 14),
-                  SizedBox(
-                    height: 56,
-                    child: FilledButton.icon(
-                      onPressed: _next,
-                      icon: Icon(_index + 1 == _items.length
-                          ? Icons.flag_rounded
-                          : Icons.arrow_forward_rounded),
-                      label: Text(
-                        _index + 1 == _items.length ? 'Завершить занятие' : 'Дальше',
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                      ),
-                    ),
+                  FilledButton.icon(
+                    onPressed: _next,
+                    icon: Icon(_index + 1 >= _items.length ? Icons.check_rounded : Icons.arrow_forward_rounded),
+                    label: Text(_index + 1 >= _items.length ? 'Завершить занятие' : 'Следующее задание'),
                   ),
                 ],
               ],
