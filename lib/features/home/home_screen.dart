@@ -47,14 +47,24 @@ class _HomeScreenState extends State<HomeScreen> {
           border: Border.all(color: const Color(0xFFD4EAEF)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          LayoutBuilder(builder: (context, constraints) {
+            const greeting = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Привет, я Луми!', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF24445B))),
               SizedBox(height: 6),
               Text('Давай узнавать новое вместе!', style: TextStyle(fontSize: 14, color: Color(0xFF456579))),
-            ])),
-            const MladshiyMascot(size: 112),
-          ]),
+            ]);
+            if (constraints.maxWidth < 360) {
+              return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                greeting,
+                SizedBox(height: 8),
+                Align(alignment: Alignment.centerRight, child: MladshiyMascot(size: 82)),
+              ]);
+            }
+            return const Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Expanded(child: greeting),
+              MladshiyMascot(size: 112),
+            ]);
+          }),
           const SizedBox(height: 8),
           Row(children: [
             const Text('⭐', style: TextStyle(fontSize: 25)), const SizedBox(width: 8),
