@@ -27,6 +27,7 @@ flutter:
   assets:
     - assets/images/
     - assets/models/
+    - assets/animals/
     - assets/animations/
     - assets/voice/
     - assets/sfx/
