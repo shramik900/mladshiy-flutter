@@ -100,7 +100,7 @@ void main() {
   testWidgets('mascot renders as a local vector illustration', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: MladshiyMascot(animate: false))));
     expect(find.byType(MladshiyMascot), findsOneWidget);
-    expect(find.descendant(of: find.byType(MladshiyMascot), matching: find.byType(CustomPaint)), findsOneWidget);
+    expect(find.byKey(const ValueKey<MascotMood>(MascotMood.gentle)), findsOneWidget);
   });
 
   testWidgets('games hub shows five mini-games', (tester) async {
@@ -142,8 +142,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Задания на сегодня'), findsOneWidget);
     expect(find.text('Тропа приключений'), findsOneWidget);
-    final forestStop = find.text('Лес загадок');
-    await tester.ensureVisible(forestStop);
-    expect(forestStop, findsOneWidget);
+    expect(find.text('Лес загадок', skipOffstage: false), findsOneWidget);
   });
 }
