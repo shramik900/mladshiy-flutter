@@ -5,7 +5,9 @@ import '../shared/session_tracker.dart';
 
 /// Application entry point and the single source of truth for visual styling.
 class MladshiyApp extends StatelessWidget {
-  const MladshiyApp({super.key});
+  const MladshiyApp({super.key, this.enable3D = false});
+
+  final bool enable3D;
 
   static const Color _ink = Color(0xFF29435B);
   static const Color _primary = Color(0xFF35AFA5);
@@ -195,7 +197,7 @@ class MladshiyApp extends StatelessWidget {
             SessionTracker(child: child ?? const SizedBox.shrink()),
           ],
         ),
-        home: const HomeScreen(),
+        home: HomeScreen(enable3D: enable3D),
       );
 }
 
