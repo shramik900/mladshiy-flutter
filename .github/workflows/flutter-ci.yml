@@ -48,6 +48,11 @@ jobs:
       - name: Configure Android for local 3D viewer
         run: bash tool/configure_android.sh
 
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+
       - name: Convert CC0 sound effects to MP3
         run: bash tool/convert_sfx_to_mp3.sh
 
