@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mladshiy/app/mladshiy_app.dart';
+import 'package:mladshiy/features/games/data/game_rewards.dart';
+import 'package:mladshiy/features/games/games_screen.dart';
+import 'package:mladshiy/features/learning/data/learning_content.dart';
+import 'package:mladshiy/features/parents/parents_screen.dart';
+import 'package:mladshiy/features/progress/adventure_screen.dart';
+import 'package:mladshiy/features/progress/progress_screen.dart';
+import 'package:mladshiy/shared/mascot.dart';
+import 'package:mladshiy/shared/star_reward.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('age groups contain separate activities', () {
+    final younger = activitiesFor(AgeBand.threeToFour);
+    final older = activitiesFor(AgeBand.fiveToSix);
+    expect(younger, isNotEmpty);
+    expect(older, isNotEmpty);
+    expect(younger.every((a) => a.ageBand == AgeBand.threeToFour), isTrue);
+    expect(older.every((a) => a.ageBand == AgeBand.fiveToSix), isTrue);
+  });
+
+  test('all activities have unique ids and valid answer indexes', () {
+    final ids = learningActivities.map((a) => a.id).toSet();
+    expect(ids.length, learningActivities.length);
+    for (final activity in learningActivities) {
+      expect(activity.options, isNotEmpty);
+      expect(activity.correctIndex, inInclusiveRange(0, activity.options.length - 1));
+    }
+  });
+
+  test('game win persists stars, wins and daily counters', () async {
+    await GameRewards.recordWin('test_game');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('game_test_game_wins'), 1);
+    expect(prefs.getInt('game_stars'), 1);
+    expect(prefs.getInt('games_completed'), 1);
+    final now = DateTime.now();
+    final stamp = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    expect(prefs.getInt('daily_${stamp}_games'), 1);
+    expect(prefs.getInt('daily_${stamp}_stars'), 1);
+  });
+
+  testWidgets('application starts on the child home screen', (tester) async {
+    await tester.pumpWidget(const MladshiyApp());
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.textContaining('Привет'), findsWidgets);
+    expect(find.text('Выбери занятие'), findsOneWidget);
+  });
+
+
+  testWidgets('home navigation opens games, adventure and parent-gated progress', (tester) async {
+    await tester.view.setSurfaceSize(const Size(900, 1200));
+    await tester.pumpWidget(const MladshiyApp());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final gamesButton = find.text('Игры Луми');
+    final startButton = find.text('Начать');
+    await tester.ensureVisible(startButton);
+    await tester.tap(startButton);
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('Речь'), findsWidgets);
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    await tester.ensureVisible(gamesButton);
+    await tester.tap(gamesButton);
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('Играй и узнавай'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final adventureButton = find.text('Приключение Луми');
+    await tester.ensureVisible(adventureButton);
+    await tester.tap(adventureButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Тропа приключений'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final progressButton = find.text('Мои звёзды и достижения');
+    await tester.ensureVisible(progressButton);
+    await tester.tap(progressButton);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Сколько будет'), findsOneWidget);
+    await tester.view.resetSurfaceSize();
+  });
+
+  testWidgets('new lesson reward has an accessible animated star', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: StarReward())));
+    expect(find.text('Звёздочка получена!'), findsOneWidget);
+    expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+  });
+
+  testWidgets('mascot renders as a local vector illustration', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: MladshiyMascot(animate: false))));
+    expect(find.byType(MladshiyMascot), findsOneWidget);
+    expect(find.byType(CustomPaint), findsOneWidget);
+  });
+
+  testWidgets('games hub shows five mini-games', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: GamesScreen(ageBand: '3-4')));
+    await tester.pump();
+    expect(find.text('Разложи по домикам'), findsOneWidget);
+    expect(find.text('Найди пары'), findsOneWidget);
+    expect(find.text('Посчитай предметы'), findsOneWidget);
+    expect(find.text('Подбери форму'), findsOneWidget);
+    expect(find.text('Продолжи узор'), findsOneWidget);
+  });
+
+  testWidgets('parent gate blocks settings until math answer is correct', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: ParentsScreen()));
+    expect(find.textContaining('Сколько будет'), findsOneWidget);
+    expect(find.text('Возрастная группа'), findsNothing);
+    final challenge = tester.widget<Text>(find.textContaining('Сколько будет'));
+    final numbers = RegExp(r'(\d+) \+ (\d+)').firstMatch(challenge.data!)!;
+    final correctAnswer = int.parse(numbers.group(1)!) + int.parse(numbers.group(2)!);
+    await tester.enterText(find.byType(TextField), '0');
+    await tester.tap(find.text('Продолжить'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ответ неверный. Попробуйте ещё раз.'), findsOneWidget);
+    expect(find.text('Возрастная группа'), findsNothing);
+    await tester.enterText(find.byType(TextField), '$correctAnswer');
+    await tester.tap(find.text('Продолжить'));
+    await tester.pumpAndSettle();
+    expect(find.text('Возрастная группа'), findsOneWidget);
+  });
+
+  testWidgets('progress is protected by parent gate', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: ProgressScreen()));
+    expect(find.textContaining('Сколько будет'), findsOneWidget);
+    expect(find.text('Награды Луми'), findsNothing);
+  });
+
+  testWidgets('adventure screen shows daily quests and trail', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: AdventureScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Задания на сегодня'), findsOneWidget);
+    expect(find.text('Тропа приключений'), findsOneWidget);
+    expect(find.text('Лес загадок'), findsOneWidget);
+  });
+}
