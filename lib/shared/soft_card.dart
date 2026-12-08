@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -35,21 +37,14 @@ class _SoftCardState extends State<SoftCard> {
     if (_pressed != value) setState(() => _pressed = value);
   }
 
-  Future<void> _handleTap() async {
-    try {
-      await HapticFeedback.selectionClick();
-    } catch (_) {
-      // Haptics are optional on devices that do not support them.
-    }
+  void _handleTap() {
+    // Navigation must not wait for an optional platform haptic channel.
+    unawaited(HapticFeedback.selectionClick().catchError((_) {}));
     widget.onTap?.call();
   }
 
-  Future<void> _handleLongPress() async {
-    try {
-      await HapticFeedback.lightImpact();
-    } catch (_) {
-      // Haptics are optional on devices that do not support them.
-    }
+  void _handleLongPress() {
+    unawaited(HapticFeedback.lightImpact().catchError((_) {}));
     widget.onLongPress?.call();
   }
 
