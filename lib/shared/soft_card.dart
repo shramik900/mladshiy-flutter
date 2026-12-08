@@ -8,6 +8,7 @@ class SoftCard extends StatefulWidget {
     required this.child,
     this.padding = const EdgeInsets.all(18),
     this.onTap,
+    this.onLongPress,
     this.semanticLabel,
     this.backgroundColor = Colors.white,
     this.accentColor,
@@ -17,6 +18,7 @@ class SoftCard extends StatefulWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final String? semanticLabel;
   final Color backgroundColor;
   final Color? accentColor;
@@ -42,19 +44,31 @@ class _SoftCardState extends State<SoftCard> {
     widget.onTap?.call();
   }
 
+  Future<void> _handleLongPress() async {
+    try {
+      await HapticFeedback.lightImpact();
+    } catch (_) {
+      // Haptics are optional on devices that do not support them.
+    }
+    widget.onLongPress?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final accent = widget.accentColor ?? scheme.primary;
     final radius = BorderRadius.circular(widget.radius);
+    final interactive = widget.onTap != null || widget.onLongPress != null;
 
     return AnimatedSlide(
       offset: Offset(0, _pressed ? .012 : 0),
       duration: const Duration(milliseconds: 130),
       curve: Curves.easeOutCubic,
       child: Semantics(
-        button: widget.onTap != null,
+        button: interactive,
         label: widget.semanticLabel,
+        onTap: widget.onTap == null ? null : _handleTap,
+        onLongPress: widget.onLongPress == null ? null : _handleLongPress,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeOutCubic,
@@ -97,6 +111,7 @@ class _SoftCardState extends State<SoftCard> {
               child: InkWell(
                 borderRadius: radius,
                 onTap: widget.onTap == null ? null : _handleTap,
+                onLongPress: widget.onLongPress == null ? null : _handleLongPress,
                 onHighlightChanged: _setPressed,
                 child: Stack(
                   children: [
@@ -134,6 +149,7 @@ class Clay3DCard extends SoftCard {
     required super.child,
     super.padding = const EdgeInsets.all(18),
     super.onTap,
+    super.onLongPress,
     super.semanticLabel,
     super.backgroundColor = Colors.white,
     super.accentColor,
