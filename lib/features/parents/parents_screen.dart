@@ -39,7 +39,6 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
-    final voices = await SoundService.availableRussianVoices();
     final savedVoice = p.getString('speech_voice_name') ?? '';
     if (!mounted) return;
     setState(() {
@@ -50,9 +49,18 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
       _minutes = (p.getInt('daily_minutes') ?? 30).clamp(10, 120).toInt();
       _volume = p.getDouble('sound_volume') ?? 1;
       _speechRate = p.getDouble('speech_rate') ?? .42;
+      _voiceName = savedVoice;
+      _loaded = true;
+    });
+    _loadAvailableVoices(savedVoice);
+  }
+
+  Future<void> _loadAvailableVoices(String savedVoice) async {
+    final voices = await SoundService.availableRussianVoices();
+    if (!mounted) return;
+    setState(() {
       _voices = voices;
       _voiceName = voices.any((voice) => voice['name'] == savedVoice) ? savedVoice : '';
-      _loaded = true;
     });
   }
 
