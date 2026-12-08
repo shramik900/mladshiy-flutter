@@ -52,9 +52,7 @@ class SoundService {
     try {
       final preferences = await SharedPreferences.getInstance();
       await preferences.setBool('sound_enabled', value);
-    } catch (_) {
-      // Preferences are optional; sound must never block navigation.
-    }
+    } catch (_) {}
     if (!value) {
       await stopSpeech();
       try {
@@ -118,9 +116,14 @@ class SoundService {
       final name = await selectedVoiceName;
       if (name == null || name.isEmpty) return;
       final voices = await availableRussianVoices();
-      final voice = voices.where((item) => item['name'] == name).firstOrNull;
-      if (voice != null) {
-        await _tts.setVoice({'name': voice['name'] ?? '', 'locale': voice['locale'] ?? 'ru-RU'});
+      for (final voice in voices) {
+        if (voice['name'] == name) {
+          await _tts.setVoice({
+            'name': voice['name'] ?? '',
+            'locale': voice['locale'] ?? 'ru-RU',
+          });
+          break;
+        }
       }
     } catch (_) {}
   }
@@ -189,7 +192,7 @@ class SoundService {
     try {
       await SystemSound.play(SystemSoundType.alert);
     } catch (_) {}
-    await playEffect('success.mp3');
+    await playEffect('sfx/success.mp3');
   }
 
   static Future<void> mistake() async {
@@ -197,6 +200,6 @@ class SoundService {
     try {
       await HapticFeedback.lightImpact();
     } catch (_) {}
-    await playEffect('gentle_pop.mp3');
+    await playEffect('sfx/gentle_pop.mp3');
   }
 }
