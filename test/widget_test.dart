@@ -25,6 +25,34 @@ void main() {
     expect(older.every((a) => a.ageBand == AgeBand.fiveToSix), isTrue);
   });
 
+  test('each age band has a balanced preschool activity library', () {
+    for (final ageBand in AgeBand.values) {
+      final activities = activitiesFor(ageBand);
+      expect(activities, hasLength(25));
+      expect(activities.map((item) => item.subject).toSet(), {
+        'Речь',
+        'Математика',
+        'Внимание',
+        'Логика',
+        'Окружающий мир',
+      });
+      for (final subject in [
+        'Речь',
+        'Математика',
+        'Внимание',
+        'Логика',
+        'Окружающий мир',
+      ]) {
+        expect(
+          activities.where((item) => item.subject == subject),
+          hasLength(5),
+          reason: '${ageBand.label}: $subject should have five activities',
+        );
+      }
+      expect(activities.every((item) => item.explanation.trim().isNotEmpty), isTrue);
+    }
+  });
+
   test('all activities have unique ids and valid answer indexes', () {
     final ids = learningActivities.map((a) => a.id).toSet();
     expect(ids.length, learningActivities.length);
