@@ -67,8 +67,8 @@ class _AnimalWorldScreenState extends State<AnimalWorldScreen> {
       ? _selected.simpleFact
       : _selected.curiousFact;
 
-  Future<void> _speakSelected() async {
-    await SoundService.speak('${_selected.name}. $_fact');
+  Future<void> _speakSelected(BuildContext context) async {
+    await SoundService.speak('${context.tr(_selected.name)}. ${context.tr(_fact)}');
   }
 
   @override
@@ -144,7 +144,7 @@ class _AnimalWorldScreenState extends State<AnimalWorldScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              _selected.name,
+              context.tr(_selected.name),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w900,
@@ -159,7 +159,7 @@ class _AnimalWorldScreenState extends State<AnimalWorldScreen> {
                 border: Border.all(color: const Color(0xFFE0EAF0)),
               ),
               child: Text(
-                _fact,
+                context.tr(_fact),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       height: 1.4,
@@ -169,11 +169,17 @@ class _AnimalWorldScreenState extends State<AnimalWorldScreen> {
             ),
             const SizedBox(height: 14),
             FilledButton.icon(
-              onPressed: _speakSelected,
+              onPressed: () => _speakSelected(context),
               icon: const Icon(Icons.volume_up_rounded),
               label: Text(context.tr('Послушать Луми')),
             ),
             const SizedBox(height: 18),
+            Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
+              ChoiceChip(label: Text(context.tr('Отдыхает')), selected: _animalAnimation.endsWith('Idle'), onSelected: (_) => setState(() => _animalAnimation = 'AnimalArmature|Idle')),
+              ChoiceChip(label: Text(context.tr('Идёт')), selected: _animalAnimation.endsWith('Walk'), onSelected: (_) => setState(() => _animalAnimation = 'AnimalArmature|Walk')),
+              ChoiceChip(label: Text(context.tr('Ест')), selected: _animalAnimation.endsWith('Eating'), onSelected: (_) => setState(() => _animalAnimation = 'AnimalArmature|Eating')),
+            ]),
+            const SizedBox(height: 12),
             Text(
               context.tr('Выбери животное'),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(

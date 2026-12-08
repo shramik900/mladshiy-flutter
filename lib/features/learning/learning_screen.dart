@@ -86,10 +86,10 @@ class _LearningScreenState extends State<LearningScreen> {
       await SoundService.mistake();
     }
     await _speak(correct
-        ? 'Ура, правильно! ${item.explanation}'
+        ? '${context.tr('Ура, правильно!')} ${context.tr(item.explanation)}'
         : _mistakesForItem == 1
-            ? 'Хорошая попытка. Послушай подсказку. ${item.explanation}'
-            : 'Не спеши. Давай попробуем ещё раз вместе. ${item.explanation}');
+            ? '${context.tr('Хорошая попытка. Послушай подсказку.')} ${context.tr(item.explanation)}'
+            : '${context.tr('Не спеши. Давай попробуем ещё раз вместе.')} ${context.tr(item.explanation)}');
   }
 
   void _next() {
@@ -112,7 +112,7 @@ class _LearningScreenState extends State<LearningScreen> {
       _answered = false;
       _earnedStarThisAnswer = false;
     });
-    _speak('Попробуй ещё раз. Ты справишься!');
+    _speak(context.tr('Попробуй ещё раз. Ты справишься!'));
   }
 
   @override
@@ -210,7 +210,7 @@ class _LearningScreenState extends State<LearningScreen> {
                       Text(item.emoji, style: TextStyle(fontSize: isYounger ? 42 : 34)),
                       const SizedBox(height: 10),
                       GestureDetector(
-                        onLongPress: () => _speak('${item.title}. ${item.prompt}', recordingAsset: '${item.id}.mp3'),
+                        onLongPress: () => _speak('${context.tr(item.title)}. ${context.tr(item.prompt)}', recordingAsset: '${item.id}.mp3'),
                         child: Text(
                           context.tr(item.prompt),
                           textAlign: TextAlign.center,
@@ -318,7 +318,7 @@ class _LearningScreenState extends State<LearningScreen> {
                   );
                 }),
                 if (!_answered) ...[
-                  SpeechAnswerButton(options: item.options, onAnswer: _answer),
+                  SpeechAnswerButton(options: item.options.map((option) => context.tr(option)).toList(), onAnswer: _answer),
                   const SizedBox(height: 8),
                   Text(context.tr('Сложность') + ': $_difficultyLevel / 5', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
                 ],

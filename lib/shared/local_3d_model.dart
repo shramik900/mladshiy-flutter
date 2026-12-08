@@ -24,13 +24,6 @@ class Local3DModel extends StatefulWidget {
 
   @override
   State<Local3DModel> createState() => _Local3DModelState();
-}
-
-class _Local3DModelState extends State<Local3DModel> {
-  final Flutter3DController _controller = Flutter3DController();
-  bool _loaded = false;
-  bool _failed = false;
-
   static String? chooseAnimation(List<String> available, String? preferred) {
     if (available.isEmpty) return null;
     if (preferred != null && preferred.isNotEmpty) {
@@ -43,6 +36,15 @@ class _Local3DModelState extends State<Local3DModel> {
     return available.first;
   }
 
+
+}
+
+class _Local3DModelState extends State<Local3DModel> {
+  final Flutter3DController _controller = Flutter3DController();
+  bool _loaded = false;
+  bool _failed = false;
+
+
   @override
   void didUpdateWidget(covariant Local3DModel oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -52,7 +54,7 @@ class _Local3DModelState extends State<Local3DModel> {
   Future<void> _playPreferredAnimation() async {
     try {
       final animations = await _controller.getAvailableAnimations();
-      final selected = chooseAnimation(animations, widget.animationName);
+      final selected = Local3DModel.chooseAnimation(animations, widget.animationName);
       if (selected != null) _controller.playAnimation(animationName: selected);
     } catch (_) {}
   }
