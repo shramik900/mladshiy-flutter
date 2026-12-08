@@ -26,7 +26,7 @@ void main() {
     AppLanguage.locale.value = const Locale('ru');
   });
 
-  Widget testApp(Widget home) => MaterialApp(locale: const Locale('en'), supportedLocales: const [Locale('en')], localizationsDelegates: GlobalMaterialLocalizations.delegates, home: home);
+  Widget testApp(Widget home) => MaterialApp(locale: const Locale('ru'), supportedLocales: const [Locale('ru'), Locale('tt'), Locale('en')], localizationsDelegates: GlobalMaterialLocalizations.delegates, home: home);
 
   test('adaptive difficulty rises after a three-answer streak and falls after two misses', () {
     var state = const AdaptiveDifficultyState(level: 2);

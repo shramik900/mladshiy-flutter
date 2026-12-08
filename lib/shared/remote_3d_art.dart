@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Local CC0 3D-rendered WebP illustration with a dimensional Flutter fallback.
+/// Local CC0 3D-rendered WebP illustration presented in a softly bevelled frame.
 class Remote3DArt extends StatelessWidget {
   const Remote3DArt({
     super.key,
@@ -18,22 +18,21 @@ class Remote3DArt extends StatelessWidget {
   final Color accentColor;
 
   Widget _fallback() => Container(
-        width: size,
-        height: size,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * .28),
+          borderRadius: BorderRadius.circular(size * .25),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color.lerp(accentColor, Colors.white, .55)!,
+              Color.lerp(accentColor, Colors.white, .58)!,
               accentColor,
+              Color.lerp(accentColor, Colors.black, .04)!,
             ],
           ),
-          border: Border.all(color: Colors.white.withValues(alpha: .8), width: 1.5),
+          border: Border.all(color: Colors.white.withValues(alpha: .86), width: 1.5),
           boxShadow: [
-            BoxShadow(color: accentColor.withValues(alpha: .25), blurRadius: 0, offset: const Offset(0, 5)),
-            BoxShadow(color: accentColor.withValues(alpha: .16), blurRadius: 14, offset: const Offset(0, 8)),
+            BoxShadow(color: accentColor.withValues(alpha: .28), blurRadius: 0, offset: const Offset(0, 4)),
           ],
         ),
         child: Icon(fallbackIcon, color: Colors.white, size: size * .48),
@@ -55,13 +54,74 @@ class Remote3DArt extends StatelessWidget {
       image = Image.network(
         imageUrl,
         fit: BoxFit.contain,
-        filterQuality: FilterQuality.medium,
+        filterQuality: FilterQuality.high,
         errorBuilder: (context, error, stackTrace) => _fallback(),
         loadingBuilder: (context, child, progress) => progress == null ? child : _fallback(),
       );
     } else {
       image = _fallback();
     }
-    return SizedBox(width: size, height: size, child: image);
+
+    final radius = BorderRadius.circular(size * .27);
+    return Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size * .055),
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.lerp(accentColor, Colors.white, .82)!,
+            Color.lerp(accentColor, Colors.white, .38)!,
+            Color.lerp(accentColor, Colors.black, .035)!,
+          ],
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: .94), width: 1.5),
+        boxShadow: [
+          BoxShadow(color: accentColor.withValues(alpha: .23), blurRadius: 0, offset: const Offset(0, 4)),
+          BoxShadow(color: const Color(0x1829435B), blurRadius: 10, offset: const Offset(0, 6)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * .22),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.lerp(accentColor, Colors.white, .58)!,
+                    Color.lerp(accentColor, Colors.white, .16)!,
+                  ],
+                ),
+              ),
+            ),
+            Padding(padding: EdgeInsets.all(size * .025), child: image),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: size * .18,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.white.withValues(alpha: .44), Colors.white.withValues(alpha: 0)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

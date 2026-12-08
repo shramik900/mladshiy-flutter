@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// A tactile clay-style surface with a soft highlight and a raised lower edge.
+/// A tactile clay-style surface with layered highlights, a fine surface grain
+/// and a raised lower edge. Shared by lesson, game and parent "window" panels.
 class SoftCard extends StatefulWidget {
   const SoftCard({
     super.key,
@@ -38,7 +39,6 @@ class _SoftCardState extends State<SoftCard> {
   }
 
   void _handleTap() {
-    // Navigation must not wait for an optional platform haptic channel.
     unawaited(HapticFeedback.selectionClick().catchError((_) {}));
     widget.onTap?.call();
   }
@@ -65,21 +65,21 @@ class _SoftCardState extends State<SoftCard> {
         onTap: widget.onTap == null ? null : _handleTap,
         onLongPress: widget.onLongPress == null ? null : _handleLongPress,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          duration: const Duration(milliseconds: 170),
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
             borderRadius: radius,
             boxShadow: [
               if (!_pressed)
                 BoxShadow(
-                  color: accent.withValues(alpha: .16),
+                  color: accent.withValues(alpha: .20),
                   blurRadius: 0,
                   offset: const Offset(0, 5),
                 ),
               BoxShadow(
-                color: const Color(0xFF29435B).withValues(alpha: _pressed ? .035 : .075),
-                blurRadius: _pressed ? 5 : 15,
-                offset: Offset(0, _pressed ? 1 : 7),
+                color: const Color(0xFF29435B).withValues(alpha: _pressed ? .035 : .09),
+                blurRadius: _pressed ? 5 : 17,
+                offset: Offset(0, _pressed ? 1 : 8),
               ),
             ],
           ),
@@ -93,38 +93,96 @@ class _SoftCardState extends State<SoftCard> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color.lerp(widget.backgroundColor, Colors.white, .34)!,
+                    Color.lerp(widget.backgroundColor, Colors.white, .46)!,
                     widget.backgroundColor,
+                    Color.lerp(widget.backgroundColor, accent, .035)!,
                   ],
+                  stops: const [0, .58, 1],
                 ),
                 borderRadius: radius,
                 border: Border.all(
-                  color: _pressed ? accent.withValues(alpha: .55) : scheme.outlineVariant,
-                  width: 1.2,
+                  color: _pressed ? accent.withValues(alpha: .62) : scheme.outlineVariant,
+                  width: _pressed ? 1.5 : 1.2,
                 ),
               ),
-              child: InkWell(
+              child: ClipRRect(
                 borderRadius: radius,
-                onTap: widget.onTap == null ? null : _handleTap,
-                onLongPress: widget.onLongPress == null ? null : _handleLongPress,
-                onHighlightChanged: _setPressed,
                 child: Stack(
                   children: [
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: _SoftGrainPainter(color: accent),
+                        ),
+                      ),
+                    ),
                     Positioned(
-                      top: 1,
+                      top: 0,
                       left: 18,
                       right: 18,
                       child: IgnorePointer(
                         child: Container(
                           height: 3,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: .8),
+                            color: Colors.white.withValues(alpha: .92),
                             borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.white.withValues(alpha: .55),
+                                blurRadius: 7,
+                                spreadRadius: 2,
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                    Padding(padding: widget.padding, child: widget.child),
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      width: 110,
+                      height: 72,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              center: Alignment.topRight,
+                              radius: 1.15,
+                              colors: [
+                                Colors.white.withValues(alpha: .34),
+                                Colors.white.withValues(alpha: 0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        borderRadius: radius,
+                        onTap: widget.onTap == null ? null : _handleTap,
+                        onLongPress: widget.onLongPress == null ? null : _handleLongPress,
+                        onHighlightChanged: _setPressed,
+                        child: Padding(
+                          padding: widget.padding,
+                          child: widget.child,
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: radius,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: _pressed ? .38 : .68),
+                              width: 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -136,6 +194,24 @@ class _SoftCardState extends State<SoftCard> {
   }
 }
 
+class _SoftGrainPainter extends CustomPainter {
+  const _SoftGrainPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color.withValues(alpha: .035);
+    for (double y = 18; y < size.height; y += 30) {
+      for (double x = 16 + (y % 2 == 0 ? 0 : 14); x < size.width; x += 30) {
+        canvas.drawCircle(Offset(x, y), 1.05, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SoftGrainPainter oldDelegate) => oldDelegate.color != color;
+}
 
 /// Public name for the raised, glossy card style used across the app.
 class Clay3DCard extends SoftCard {
@@ -200,20 +276,21 @@ class _ClayButtonState extends State<ClayButton> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color.lerp(widget.color, Colors.white, .24)!,
+              Color.lerp(widget.color, Colors.white, .30)!,
               widget.color,
+              Color.lerp(widget.color, Colors.black, .035)!,
             ],
           ),
-          border: Border.all(color: Colors.white.withValues(alpha: .72), width: 1.4),
+          border: Border.all(color: Colors.white.withValues(alpha: .78), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: widget.color.withValues(alpha: .42),
+              color: widget.color.withValues(alpha: .44),
               blurRadius: 0,
               offset: Offset(0, _pressed ? 1 : 6),
             ),
             BoxShadow(
               color: const Color(0x1C29435B),
-              blurRadius: _pressed ? 4 : 12,
+              blurRadius: _pressed ? 4 : 13,
               offset: Offset(0, _pressed ? 2 : 8),
             ),
           ],

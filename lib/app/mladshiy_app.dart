@@ -74,13 +74,46 @@ class MladshiyApp extends StatelessWidget {
       cardTheme: CardThemeData(
         color: Colors.white,
         surfaceTintColor: Colors.transparent,
-        elevation: highContrast ? 0 : 4,
-        shadowColor: const Color(0x1C29435B),
+        elevation: highContrast ? 0 : 7,
+        shadowColor: const Color(0x2429435B),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(color: border, width: highContrast ? 1.8 : 1),
+          side: BorderSide(color: border, width: highContrast ? 1.8 : 1.15),
         ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: const Color(0xFFFFFEFC),
+        surfaceTintColor: Colors.transparent,
+        elevation: highContrast ? 0 : 14,
+        shadowColor: const Color(0x3329435B),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30),
+          side: BorderSide(color: border, width: highContrast ? 1.8 : 1.2),
+        ),
+        titleTextStyle: text.titleLarge?.copyWith(color: colors.onSurface),
+        contentTextStyle: text.bodyLarge?.copyWith(color: colors.onSurface),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: const Color(0xFFFFFEFC),
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: const Color(0xFFFFFEFC),
+        elevation: highContrast ? 0 : 12,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        ),
+        showDragHandle: true,
+        dragHandleColor: const Color(0xFFB8C9D4),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: const Color(0xFFFFFEFC),
+        surfaceTintColor: Colors.transparent,
+        elevation: highContrast ? 0 : 10,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: border),
+        ),
+        textStyle: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
