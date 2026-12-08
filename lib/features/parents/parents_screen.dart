@@ -28,6 +28,7 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
   bool _sound = true;
   bool _reading = true;
   bool _calm = false;
+  bool _hideGames = false;
   int _minutes = 30;
   double _volume = 1;
   double _speechRate = .42;
@@ -60,6 +61,7 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
       _sound = p.getBool('sound_enabled') ?? true;
       _reading = p.getBool('reading_enabled') ?? true;
       _calm = p.getBool('calm_mode') ?? false;
+      _hideGames = p.getBool('hide_games') ?? false;
       _minutes = (p.getInt('daily_minutes') ?? 30).clamp(10, 120).toInt();
       _volume = p.getDouble('sound_volume') ?? 1;
       _speechRate = p.getDouble('speech_rate') ?? .42;
@@ -89,6 +91,7 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
     await p.setBool('sound_enabled', _sound);
     await p.setBool('reading_enabled', _reading);
     await p.setBool('calm_mode', _calm);
+    await p.setBool('hide_games', _hideGames);
     await p.setInt('daily_minutes', _minutes);
     await SoundService.setEnabled(_sound);
     await SoundService.setReadingEnabled(_reading);
@@ -376,6 +379,16 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
             onChanged: (value) => setState(() => _calm = value),
             title: const Text('Спокойный режим', style: TextStyle(fontWeight: FontWeight.w800)),
             subtitle: const Text('Уменьшает отвлекающие эффекты'),
+          ),
+          const SizedBox(height: 12),
+          SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            tileColor: Colors.white,
+            value: _hideGames,
+            onChanged: (value) => setState(() => _hideGames = value),
+            title: const Text('Скрыть игровые разделы', style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: const Text('Оставить занятия и обучение, убрать свободные мини-игры с главного экрана'),
           ),
           const SizedBox(height: 12),
           _settingPanel(
