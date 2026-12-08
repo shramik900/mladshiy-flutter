@@ -219,6 +219,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+}
+
 class _HomeSectionTitle extends StatelessWidget {
   const _HomeSectionTitle({required this.title, required this.subtitle});
   final String title;
