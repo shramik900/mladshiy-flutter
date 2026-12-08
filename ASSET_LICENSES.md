@@ -7,7 +7,7 @@
 | assets/models/water-island.glb | Kenney Hexagon | CC0 1.0; разрешено использование и изменение |
 | assets/sfx/click.wav, success.wav, drop.wav, pluck.wav | Kenney Interface Sounds | CC0 1.0; WAV — исходники, MP3 создаются из них перед APK-сборкой |
 | assets/animations/lumi_sparkles.json | Создана специально для проекта | Оригинальная Lottie-анимация, сторонние материалы не использованы |
-| 3D-рендеры интерфейса | 3dicons.co | CC0 для текущей библиотеки; часть рендеров загружается по сети, при отсутствии сети используются локальные fallback |
+| 3D-рендеры интерфейса | 3dicons.co | CC0 для текущей библиотеки; WebP загружаются скриптом `tool/download_3d_art.sh` и встраиваются в APK локально; при отсутствии файла используется локальный fallback |
 | Персонаж Луми (векторный fallback) | Flutter CustomPainter, создан для проекта | Оригинальная работа проекта |
 | Material Icons | Flutter SDK | Apache License 2.0 |
 | flutter_3d_controller | pub.dev | MIT; использует локальные GLB-модели через Android WebView |
