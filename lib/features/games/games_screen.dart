@@ -118,7 +118,7 @@ class _SortingGameState extends State<SortingGame> {
                 final item = items.firstWhere((e) => e.emoji == details.data);
                 if (item.category == category) {
                   setState(() => placed[category]!.add(details.data));
-                  GameRewards.tapFeedback();
+                  GameRewards.dropFeedback();
                   if (placed.values.fold<int>(0, (n, list) => n + list.length) == items.length) _finish();
                 } else {
                   setState(() => mistakes++);
@@ -263,7 +263,7 @@ class _ShapeGameState extends State<ShapeGame> {
                       onAcceptWithDetails: (details) {
                         if (details.data == shape.label) {
                           setState(() => placed.add(shape.label));
-                          GameRewards.tapFeedback();
+                          GameRewards.dropFeedback();
                           if (placed.length == shapes.length) _complete();
                         } else {
                           GameRewards.mistakeFeedback();
