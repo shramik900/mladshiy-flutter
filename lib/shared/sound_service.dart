@@ -1,13 +1,14 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Device-local feedback. Missing audio assets, system sounds or TTS never
-/// prevent the child from completing an activity.
+/// Device-local speech and feedback. Missing optional audio never blocks play.
 class SoundService {
   SoundService._();
 
   static final FlutterTts _tts = FlutterTts();
+  static final AudioPlayer _effects = AudioPlayer();
   static bool _speechConfigured = false;
   static Future<void>? _configureFuture;
 
@@ -20,14 +21,108 @@ class SoundService {
     }
   }
 
+  static Future<double> get volume async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      return preferences.getDouble('sound_volume') ?? 1;
+    } catch (_) {
+      return 1;
+    }
+  }
+
+  static Future<double> get speechRate async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      return preferences.getDouble('speech_rate') ?? .42;
+    } catch (_) {
+      return .42;
+    }
+  }
+
+  static Future<String?> get selectedVoiceName async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      return preferences.getString('speech_voice_name');
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<void> setEnabled(bool value) async {
     try {
       final preferences = await SharedPreferences.getInstance();
       await preferences.setBool('sound_enabled', value);
     } catch (_) {
-      // Sound is optional; settings storage failure must not block navigation.
+      // Preferences are optional; sound must never block navigation.
     }
-    if (!value) await stopSpeech();
+    if (!value) {
+      await stopSpeech();
+      try {
+        await _effects.stop();
+      } catch (_) {}
+    }
+  }
+
+  static Future<void> setVolume(double value) async {
+    final safeValue = value.clamp(0.0, 1.0).toDouble();
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setDouble('sound_volume', safeValue);
+    } catch (_) {}
+    try {
+      await _effects.setVolume(safeValue);
+      if (_speechConfigured) await _tts.setVolume(safeValue);
+    } catch (_) {}
+  }
+
+  static Future<void> setSpeechRate(double value) async {
+    final safeValue = value.clamp(.25, .65).toDouble();
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setDouble('speech_rate', safeValue);
+    } catch (_) {}
+    try {
+      if (_speechConfigured) await _tts.setSpeechRate(safeValue);
+    } catch (_) {}
+  }
+
+  static Future<List<Map<String, String>>> availableRussianVoices() async {
+    await _configureSpeech();
+    try {
+      final rawVoices = await _tts.getVoices;
+      if (rawVoices is! List) return [];
+      return rawVoices
+          .whereType<Map>()
+          .map((voice) => voice.map((key, value) => MapEntry('$key', '$value')))
+          .where((voice) => (voice['locale'] ?? '').toLowerCase().startsWith('ru'))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Future<void> setVoice(String? name) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (name == null || name.isEmpty) {
+        await preferences.remove('speech_voice_name');
+      } else {
+        await preferences.setString('speech_voice_name', name);
+      }
+    } catch (_) {}
+    await _applySelectedVoice();
+  }
+
+  static Future<void> _applySelectedVoice() async {
+    try {
+      final name = await selectedVoiceName;
+      if (name == null || name.isEmpty) return;
+      final voices = await availableRussianVoices();
+      final voice = voices.where((item) => item['name'] == name).firstOrNull;
+      if (voice != null) {
+        await _tts.setVoice({'name': voice['name'] ?? '', 'locale': voice['locale'] ?? 'ru-RU'});
+      }
+    } catch (_) {}
   }
 
   static Future<void> _configureSpeech() async {
@@ -35,9 +130,10 @@ class SoundService {
     _configureFuture ??= () async {
       try {
         await _tts.setLanguage('ru-RU');
-        await _tts.setSpeechRate(.42);
-        await _tts.setVolume(1);
+        await _tts.setSpeechRate(await speechRate);
+        await _tts.setVolume(await volume);
         _speechConfigured = true;
+        await _applySelectedVoice();
       } catch (_) {
         // Device may not have a compatible speech engine or Russian voice.
       }
@@ -45,25 +141,34 @@ class SoundService {
     await _configureFuture;
   }
 
-  static Future<void> speak(String text, {double rate = .42}) async {
+  static Future<void> speak(String text, {double? rate}) async {
     if (text.trim().isEmpty || !await enabled) return;
     await _configureSpeech();
     if (!_speechConfigured) return;
     try {
       await _tts.stop();
-      await _tts.setSpeechRate(rate.clamp(.25, .65).toDouble());
+      await _tts.setSpeechRate((rate ?? await speechRate).clamp(.25, .65).toDouble());
       await _tts.speak(text);
     } catch (_) {
-      // Visual text remains the primary instruction if TTS is unavailable.
+      // Visible text remains available when the device has no Russian TTS.
+    }
+  }
+
+  /// Plays an optional file from assets/sfx. Missing files safely fall back.
+  static Future<void> playEffect(String assetPath) async {
+    if (assetPath.trim().isEmpty || !await enabled) return;
+    try {
+      await _effects.setVolume(await volume);
+      await _effects.play(AssetSource(assetPath));
+    } catch (_) {
+      // The app remains fully usable before optional sound files are added.
     }
   }
 
   static Future<void> stopSpeech() async {
     try {
       await _tts.stop();
-    } catch (_) {
-      // No-op fallback for unsupported TTS engines.
-    }
+    } catch (_) {}
   }
 
   static Future<void> tap() async {
@@ -84,6 +189,7 @@ class SoundService {
     try {
       await SystemSound.play(SystemSoundType.alert);
     } catch (_) {}
+    await playEffect('success.mp3');
   }
 
   static Future<void> mistake() async {
@@ -91,5 +197,6 @@ class SoundService {
     try {
       await HapticFeedback.lightImpact();
     } catch (_) {}
+    await playEffect('gentle_pop.mp3');
   }
 }
