@@ -19,6 +19,10 @@ class MladshiyMascot extends StatefulWidget {
 class _MladshiyMascotState extends State<MladshiyMascot>
     with SingleTickerProviderStateMixin {
   late final AnimationController _breath;
+  MascotMood? _reactionMood;
+  int _reactionId = 0;
+
+  MascotMood get _currentMood => _reactionMood ?? widget.mood;
 
   @override
   void initState() {
@@ -33,6 +37,10 @@ class _MladshiyMascotState extends State<MladshiyMascot>
   @override
   void didUpdateWidget(covariant MladshiyMascot oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.mood != widget.mood) {
+      _reactionId++;
+      _reactionMood = null;
+    }
     if (widget.animate && !oldWidget.animate) {
       _breath.repeat(reverse: true);
     } else if (!widget.animate && oldWidget.animate) {
@@ -46,7 +54,7 @@ class _MladshiyMascotState extends State<MladshiyMascot>
     super.dispose();
   }
 
-  double get _moodScale => switch (widget.mood) {
+  double get _moodScale => switch (_currentMood) {
         MascotMood.cheering => 1.07,
         MascotMood.thinking => .97,
         MascotMood.happy => 1.025,
@@ -54,23 +62,29 @@ class _MladshiyMascotState extends State<MladshiyMascot>
       };
 
   Future<void> _react() async {
+    final nextMood = _currentMood == MascotMood.cheering
+        ? MascotMood.thinking
+        : MascotMood.cheering;
+    final reaction = ++_reactionId;
+    if (mounted) setState(() => _reactionMood = nextMood);
     await SoundService.tap();
     if (widget.onTap != null) {
       widget.onTap!();
-      return;
+    } else {
+      final message = nextMood == MascotMood.cheering
+          ? 'Ура! Я рад тебя видеть. Давай играть!'
+          : 'Хочешь подсказку? Давай подумаем вместе.';
+      await SoundService.speak(message);
     }
-    final message = switch (widget.mood) {
-      MascotMood.cheering => 'Ура! Ты отлично справляешься!',
-      MascotMood.thinking => 'Давай подумаем вместе. У тебя получится!',
-      MascotMood.happy => 'Привет! Я Луми. Давай играть и узнавать новое!',
-      MascotMood.gentle => 'Я рядом и помогу, если будет трудно.',
-    };
-    await SoundService.speak(message);
+    await Future<void>.delayed(const Duration(milliseconds: 1250));
+    if (mounted && reaction == _reactionId) {
+      setState(() => _reactionMood = null);
+    }
   }
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: switch (widget.mood) {
+        label: switch (_currentMood) {
           MascotMood.cheering => 'Луми радуется правильному ответу',
           MascotMood.thinking => 'Луми думает вместе с тобой',
           MascotMood.happy => 'Луми улыбается',
@@ -96,8 +110,8 @@ class _MladshiyMascotState extends State<MladshiyMascot>
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 220),
                   child: CustomPaint(
-                    key: ValueKey<MascotMood>(widget.mood),
-                    painter: _MascotPainter(widget.mood),
+                    key: ValueKey<MascotMood>(_currentMood),
+                    painter: _MascotPainter(_currentMood),
                   ),
                 ),
               ),
