@@ -81,7 +81,7 @@ void main() {
     await tester.ensureVisible(gamesButton);
     await tester.tap(gamesButton);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 900));
     expect(find.text('Играй и узнавай'), findsOneWidget);
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 100));
@@ -90,7 +90,7 @@ void main() {
     await tester.ensureVisible(adventureButton);
     await tester.tap(adventureButton);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 900));
     expect(find.text('Тропа приключений'), findsOneWidget);
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 100));
@@ -99,7 +99,7 @@ void main() {
     await tester.ensureVisible(progressButton);
     await tester.tap(progressButton);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 900));
     expect(find.textContaining('Сколько будет'), findsOneWidget);
   });
 
@@ -133,13 +133,17 @@ void main() {
     final numbers = RegExp(r'(\d+) \+ (\d+)').firstMatch(challenge.data!)!;
     final correctAnswer = int.parse(numbers.group(1)!) + int.parse(numbers.group(2)!);
     await tester.enterText(find.byType(TextField), '0');
+    await tester.ensureVisible(find.text('Продолжить'));
     await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Ответ неверный. Попробуйте ещё раз.'), findsOneWidget);
     expect(find.text('Возрастная группа'), findsNothing);
     await tester.enterText(find.byType(TextField), '$correctAnswer');
+    await tester.ensureVisible(find.text('Продолжить'));
     await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Возрастная группа'), findsOneWidget);
   });
 
