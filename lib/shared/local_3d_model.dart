@@ -10,6 +10,7 @@ class Local3DModel extends StatefulWidget {
     this.enabled = true,
     this.interactive = false,
     this.autoAnimate = true,
+    this.animationName = 'idle',
     this.rotationSpeed = 7,
   });
 
@@ -18,6 +19,7 @@ class Local3DModel extends StatefulWidget {
   final bool enabled;
   final bool interactive;
   final bool autoAnimate;
+  final String? animationName;
   final int rotationSpeed;
 
   @override
@@ -29,18 +31,40 @@ class _Local3DModelState extends State<Local3DModel> {
   bool _loaded = false;
   bool _failed = false;
 
+  static String? chooseAnimation(List<String> available, String? preferred) {
+    if (available.isEmpty) return null;
+    if (preferred != null && preferred.isNotEmpty) {
+      for (final name in available) {
+        if (name.toLowerCase() == preferred.toLowerCase() || name.toLowerCase().endsWith('|'+preferred.toLowerCase())) return name;
+      }
+      for (final name in available) { if (name.toLowerCase().contains(preferred.toLowerCase())) return name; }
+    }
+    for (final name in available) { if (name.toLowerCase().contains('idle')) return name; }
+    return available.first;
+  }
+
+  @override
+  void didUpdateWidget(covariant Local3DModel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_loaded && widget.autoAnimate && oldWidget.animationName != widget.animationName) _playPreferredAnimation();
+  }
+
+  Future<void> _playPreferredAnimation() async {
+    try {
+      final animations = await _controller.getAvailableAnimations();
+      final selected = chooseAnimation(animations, widget.animationName);
+      if (selected != null) _controller.playAnimation(animationName: selected);
+    } catch (_) {}
+  }
+
   Future<void> _onLoad(String modelAddress) async {
     if (widget.autoAnimate) {
       try {
         final animations = await _controller.getAvailableAnimations();
-        if (animations.isNotEmpty) {
-          _controller.playAnimation(animationName: animations.first);
-        } else {
-          _controller.startRotation(rotationSpeed: widget.rotationSpeed);
-        }
-      } catch (_) {
-        _controller.startRotation(rotationSpeed: widget.rotationSpeed);
-      }
+        final selected = chooseAnimation(animations, widget.animationName);
+        if (selected != null) { _controller.playAnimation(animationName: selected); }
+        else { _controller.startRotation(rotationSpeed: widget.rotationSpeed); }
+      } catch (_) { _controller.startRotation(rotationSpeed: widget.rotationSpeed); }
     }
     if (mounted) setState(() => _loaded = true);
   }

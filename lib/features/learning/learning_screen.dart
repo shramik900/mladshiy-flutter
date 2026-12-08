@@ -4,6 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../shared/mascot.dart';
 import '../../shared/soft_card.dart';
 import '../../shared/sound_service.dart';
+import '../../shared/app_language.dart';
+import '../../shared/adaptive_difficulty.dart';
+import '../../shared/speech_answer_button.dart';
 import '../../shared/star_reward.dart';
 import 'data/learning_content.dart';
 
@@ -25,6 +28,7 @@ class _LearningScreenState extends State<LearningScreen> {
   bool _soundEnabled = true;
   bool _earnedStarThisAnswer = false;
   int _mistakesForItem = 0;
+  int _difficultyLevel = 1;
 
   @override
   void initState() {
@@ -56,6 +60,7 @@ class _LearningScreenState extends State<LearningScreen> {
     final item = _items[_index];
     final correct = value == item.correctIndex;
     if (!correct) _mistakesForItem++;
+    _difficultyLevel = await AdaptiveDifficultyService.recordAnswer('lesson_' + item.subject, correct: correct);
     var earnedStar = false;
     if (correct) {
       final prefs = await SharedPreferences.getInstance();
@@ -120,8 +125,8 @@ class _LearningScreenState extends State<LearningScreen> {
   Widget build(BuildContext context) {
     if (_items.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Занятие')),
-        body: const Center(child: Text('Скоро здесь появятся новые задания!')),
+        appBar: AppBar(title: Text(context.tr('Занятие'))),
+        body: Center(child: Text(context.tr('Скоро здесь появятся новые задания!'))),
       );
     }
 
@@ -131,10 +136,10 @@ class _LearningScreenState extends State<LearningScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(item.subject),
+        title: Text(context.tr(item.subject)),
         actions: [
           IconButton(
-            tooltip: _soundEnabled ? 'Выключить звук' : 'Включить звук',
+            tooltip: context.tr(_soundEnabled ? 'Выключить звук' : 'Включить звук'),
             onPressed: () async {
               final next = !_soundEnabled;
               setState(() => _soundEnabled = next);
@@ -143,7 +148,7 @@ class _LearningScreenState extends State<LearningScreen> {
             icon: Icon(_soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded),
           ),
           IconButton(
-            tooltip: 'Послушать задание',
+            tooltip: context.tr('Послушать задание'),
             onPressed: () => _speak('${item.title}. ${item.prompt}', recordingAsset: '${item.id}.mp3'),
             icon: const Icon(Icons.record_voice_over_rounded),
           ),
@@ -186,7 +191,7 @@ class _LearningScreenState extends State<LearningScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        item.title,
+                        context.tr(item.title),
                         style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: const Color(0xFF24445B),
@@ -207,7 +212,7 @@ class _LearningScreenState extends State<LearningScreen> {
                       GestureDetector(
                         onLongPress: () => _speak('${item.title}. ${item.prompt}', recordingAsset: '${item.id}.mp3'),
                         child: Text(
-                          item.prompt,
+                          context.tr(item.prompt),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w800,
@@ -220,7 +225,7 @@ class _LearningScreenState extends State<LearningScreen> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'Выбери ответ',
+                  context.tr('Выбери ответ'),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 10),
@@ -294,7 +299,7 @@ class _LearningScreenState extends State<LearningScreen> {
                                   const SizedBox(width: 14),
                                   Expanded(
                                     child: Text(
-                                      item.options[i],
+                                      context.tr(item.options[i]),
                                       style: TextStyle(
                                         fontSize: isYounger ? 21 : 19,
                                         fontWeight: FontWeight.w800,
@@ -312,6 +317,11 @@ class _LearningScreenState extends State<LearningScreen> {
                     ),
                   );
                 }),
+                if (!_answered) ...[
+                  SpeechAnswerButton(options: item.options, onAnswer: _answer),
+                  const SizedBox(height: 8),
+                  Text(context.tr('Сложность') + ': $_difficultyLevel / 5', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+                ],
                 if (_answered) ...[
                   if (_earnedStarThisAnswer) ...[
                     const SizedBox(height: 8),
@@ -335,7 +345,7 @@ class _LearningScreenState extends State<LearningScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            '${isCorrect ? 'Здорово!' : 'Ничего страшного!'} ${item.explanation}',
+                            '${context.tr(isCorrect ? 'Здорово!' : 'Ничего страшного!')} ${context.tr(item.explanation)}',
                             style: const TextStyle(fontSize: 16, height: 1.35),
                           ),
                         ),
@@ -347,14 +357,14 @@ class _LearningScreenState extends State<LearningScreen> {
                     OutlinedButton.icon(
                       onPressed: _tryAgain,
                       icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Попробовать ещё раз'),
+                      label: Text(context.tr('Попробовать ещё раз')),
                     ),
                     const SizedBox(height: 8),
                   ],
                   FilledButton.icon(
                     onPressed: _next,
                     icon: Icon(_index + 1 >= _items.length ? Icons.check_rounded : Icons.arrow_forward_rounded),
-                    label: Text(_index + 1 >= _items.length ? 'Завершить занятие' : 'Следующее задание'),
+                    label: Text(context.tr(_index + 1 >= _items.length ? 'Завершить занятие' : 'Следующее задание')),
                   ),
                 ],
               ],

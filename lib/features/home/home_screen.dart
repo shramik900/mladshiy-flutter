@@ -15,6 +15,8 @@ import '../../shared/local_3d_model.dart';
 import '../../shared/remote_3d_art.dart';
 import '../../shared/soft_card.dart';
 import '../../shared/sound_service.dart';
+import '../../shared/app_language.dart';
+import '../world/lumi_world_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.enable3D = false});
@@ -100,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$_timeGreeting, $_childName!',
+                        '${context.tr(_timeGreeting)}, $_childName!',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
@@ -110,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
                 IconButton.filledTonal(
-                  tooltip: 'Настройки для родителей',
+                  tooltip: context.tr('Настройки для родителей'),
                   onPressed: () => _open(const ParentsScreen()),
                   icon: const Icon(Icons.settings_rounded),
                 ),
@@ -136,9 +138,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Привет, я Луми!', style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: const Color(0xFF24445B), fontWeight: FontWeight.w900)),
+                                Text(context.tr('Привет, я Луми!'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: const Color(0xFF24445B), fontWeight: FontWeight.w900)),
                                 const SizedBox(height: 7),
-                                Text('Давай играть, учиться и открывать удивительный мир!', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: const Color(0xFF456579), fontWeight: FontWeight.w600)),
+                                Text(context.tr('Давай играть, учиться и открывать удивительный мир!'), style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: const Color(0xFF456579), fontWeight: FontWeight.w600)),
                               ],
                             ),
                           ),
@@ -188,7 +190,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           const Spacer(),
                           ClayButton(
-                            label: 'Начать',
+                            label: context.tr('Начать'),
                             icon: Icons.play_arrow_rounded,
                             onPressed: () => _open(LearningScreen(ageBand: _ageBand)),
                           ),
@@ -200,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
             const SizedBox(height: 24),
-            Text('Выбери занятие', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+            Text(context.tr('Выбери занятие'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
             const SizedBox(height: 12),
             LayoutBuilder(
               builder: (context, constraints) {
@@ -222,12 +224,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               },
             ),
             const SizedBox(height: 24),
-            Text('Мир Луми', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+            Text(context.tr('Мир Луми'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
             const SizedBox(height: 12),
+            _HomeAction(
+              title: context.tr('Большой мир Луми'),
+              subtitle: context.tr('Свободно исследуй остров, встречай друзей и открывай новые места'),
+              icon: Icons.explore_rounded,
+              color: const Color(0xFF5CA8C5),
+              onTap: () => _open(LumiWorldScreen(ageBand: _ageBand, enable3D: widget.enable3D)),
+              onLongPress: () => _read(context.tr('Большой мир Луми')),
+            ),
+            const SizedBox(height: 10),
             if (!_hideGames) ...[
             _HomeAction(
-              title: 'Игры Луми',
-              subtitle: 'Пять весёлых мини-игр',
+              title: context.tr('Игры Луми'),
+              subtitle: context.tr('Пять весёлых мини-игр'),
               icon: Icons.sports_esports_rounded,
               color: const Color(0xFF8A83D8),
               onTap: () => _open(GamesScreen(ageBand: _ageBand.storageValue)),
@@ -235,8 +246,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
             const SizedBox(height: 10),
             _HomeAction(
-              title: 'Мастерская игр',
-              subtitle: 'Ферма, слова, музыка, лаборатория и пазлы',
+              title: context.tr('Мастерская игр'),
+              subtitle: context.tr('Ферма, слова, музыка, лаборатория и пазлы'),
               icon: Icons.toys_rounded,
               color: const Color(0xFFEE9B68),
               onTap: () => _open(const PreschoolPlaygroundScreen()),
@@ -245,8 +256,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ],
             const SizedBox(height: 10),
             _HomeAction(
-              title: 'Животные Луми',
-              subtitle: 'Знакомимся с животными и их домами',
+              title: context.tr('Животные Луми'),
+              subtitle: context.tr('Знакомимся с животными и их домами'),
               icon: Icons.pets_rounded,
               color: const Color(0xFF67B88D),
               onTap: () => _open(AnimalWorldScreen(

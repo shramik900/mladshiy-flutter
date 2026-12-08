@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../shared/local_3d_model.dart';
 import '../../shared/sound_service.dart';
+import '../../shared/app_language.dart';
 import '../learning/data/learning_content.dart';
 
 class AnimalWorldScreen extends StatefulWidget {
@@ -20,6 +21,7 @@ class AnimalWorldScreen extends StatefulWidget {
 
 class _AnimalWorldScreenState extends State<AnimalWorldScreen> {
   int _selectedIndex = 0;
+  String _animalAnimation = 'AnimalArmature|Idle';
 
   static const _animals = <_Animal>[
     _Animal(
@@ -71,19 +73,19 @@ class _AnimalWorldScreenState extends State<AnimalWorldScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Животные Луми')),
+        appBar: AppBar(title: Text(context.tr('Животные Луми'))),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
           children: [
             Text(
-              'Давай знакомиться с животными!',
+              context.tr('Давай знакомиться с животными!'),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w900,
                   ),
             ),
             const SizedBox(height: 6),
             Text(
-              'Выбери друга, рассмотри его и послушай интересный факт.',
+              context.tr('Выбери друга, рассмотри его и послушай интересный факт.'),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 18),
@@ -127,6 +129,7 @@ class _AnimalWorldScreenState extends State<AnimalWorldScreen> {
                         enabled: widget.enable3D,
                         interactive: true,
                         rotationSpeed: 4,
+                        animationName: _animalAnimation,
                         fallback: Center(
                           child: Text(
                             _selected.emoji,
@@ -168,11 +171,11 @@ class _AnimalWorldScreenState extends State<AnimalWorldScreen> {
             FilledButton.icon(
               onPressed: _speakSelected,
               icon: const Icon(Icons.volume_up_rounded),
-              label: const Text('Послушать Луми'),
+              label: Text(context.tr('Послушать Луми')),
             ),
             const SizedBox(height: 18),
             Text(
-              'Выбери животное',
+              context.tr('Выбери животное'),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w900,
                   ),
@@ -187,9 +190,9 @@ class _AnimalWorldScreenState extends State<AnimalWorldScreen> {
                 return ChoiceChip(
                   selected: index == _selectedIndex,
                   avatar: Text(animal.emoji),
-                  label: Text(animal.name),
+                  label: Text(context.tr(animal.name)),
                   onSelected: (_) {
-                    setState(() => _selectedIndex = index);
+                    setState(() { _selectedIndex = index; _animalAnimation = 'AnimalArmature|Idle'; });
                     SoundService.tap();
                   },
                 );

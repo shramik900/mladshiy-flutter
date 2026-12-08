@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../features/home/home_screen.dart';
 import '../shared/session_tracker.dart';
+import '../shared/app_language.dart';
 
 /// Application entry point and the single source of truth for visual styling.
 class MladshiyApp extends StatelessWidget {
@@ -157,7 +158,11 @@ class MladshiyApp extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<Locale>(
+        valueListenable: AppLanguage.locale,
+        builder: (context, locale, child) => MaterialApp(
+        locale: locale,
+        supportedLocales: const [Locale('ru'), Locale('tt'), Locale('en')],
         title: 'Младший',
         debugShowCheckedModeBanner: false,
         theme: _buildTheme(highContrast: false),
@@ -198,6 +203,7 @@ class MladshiyApp extends StatelessWidget {
           ],
         ),
         home: HomeScreen(enable3D: enable3D),
+      ),
       );
 }
 
