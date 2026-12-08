@@ -11,7 +11,6 @@ class MladshiyApp extends StatelessWidget {
   static const Color _primary = Color(0xFF35AFA5);
   static const Color _secondary = Color(0xFF8271D5);
   static const Color _coral = Color(0xFFFF987F);
-  static const Color _sunshine = Color(0xFFFFC95C);
 
   ThemeData _buildTheme({required bool highContrast}) {
     final colors = ColorScheme.fromSeed(
@@ -143,7 +142,6 @@ class MladshiyApp extends StatelessWidget {
         color: colors.primary,
         linearTrackColor: colors.primary.withValues(alpha: .14),
       ),
-      extensions: const <ThemeExtension<dynamic>>[],
     );
   }
 
