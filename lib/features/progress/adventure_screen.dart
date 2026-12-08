@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/mascot.dart';
+import '../../shared/local_3d_model.dart';
 import '../../shared/remote_3d_art.dart';
 import '../../shared/soft_card.dart';
 
@@ -12,7 +13,9 @@ String _dayStamp([DateTime? value]) {
 
 /// Daily goals and the Lumi adventure trail. All progress stays on this device.
 class AdventureScreen extends StatefulWidget {
-  const AdventureScreen({super.key});
+  const AdventureScreen({super.key, this.enable3D = false});
+
+  final bool enable3D;
   @override
   State<AdventureScreen> createState() => _AdventureScreenState();
 }
@@ -40,9 +43,9 @@ class _AdventureScreenState extends State<AdventureScreen> {
   @override
   Widget build(BuildContext context) {
     final quests = [
-      _Quest('📚', 'Позанимайся один раз', _lessons, 1, 'Реши любое учебное задание'),
-      _Quest('🎮', 'Сыграй в одну игру', _games, 1, 'Выбери любую игру Луми'),
-      _Quest('⭐', 'Заработай две звёздочки', _dailyStars, 2, 'Звёзды можно получить за занятия и игры'),
+      _Quest(Icons.menu_book_rounded, 'Позанимайся один раз', _lessons, 1, 'Реши любое учебное задание'),
+      _Quest(Icons.sports_esports_rounded, 'Сыграй в одну игру', _games, 1, 'Выбери любую игру Луми'),
+      _Quest(Icons.star_rounded, 'Заработай две звёздочки', _dailyStars, 2, 'Звёзды можно получить за занятия и игры'),
     ];
     final done = quests.where((q) => q.progress >= q.goal).length;
     return Scaffold(
@@ -91,7 +94,7 @@ class _AdventureScreenState extends State<AdventureScreen> {
           const SizedBox(height: 10),
           ...quests.map((q) => _QuestCard(quest: q)),
           const SizedBox(height: 22),
-          _AdventureWorldMap(stars: _stars),
+          _AdventureWorldMap(stars: _stars, enable3D: widget.enable3D),
           const SizedBox(height: 20),
           _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/fa6099-travel/dynamic/400/color.webp', fallbackIcon: Icons.home_rounded, title: 'Домик Луми', subtitle: 'Старт путешествия', unlocked: true),
           _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/200/color.webp', fallbackIcon: Icons.park_rounded, title: 'Лес загадок', subtitle: 'Открывается после 5 звёзд', unlocked: _stars >= 5),
@@ -107,7 +110,8 @@ class _AdventureScreenState extends State<AdventureScreen> {
 
 class _Quest {
   const _Quest(this.icon, this.title, this.progress, this.goal, this.hint);
-  final String icon, title, hint;
+  final IconData icon;
+  final String title, hint;
   final int progress, goal;
 }
 
@@ -118,7 +122,7 @@ class _QuestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final complete = quest.progress >= quest.goal;
     return Padding(padding: const EdgeInsets.only(bottom: 10), child: SoftCard(padding: const EdgeInsets.all(14), accentColor: complete ? const Color(0xFF55B98B) : const Color(0xFF8DAFD4), child: Row(children: [
-      Text(quest.icon, style: const TextStyle(fontSize: 32)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(quest.title, style: const TextStyle(fontWeight: FontWeight.w800)), Text(quest.hint, style: Theme.of(context).textTheme.bodySmall), const SizedBox(height: 7), LinearProgressIndicator(value: (quest.progress / quest.goal).clamp(0, 1), minHeight: 7)])), const SizedBox(width: 10), Icon(complete ? Icons.check_circle : Icons.radio_button_unchecked, color: complete ? Colors.green : Colors.blueGrey),
+      Container(width: 48, height: 48, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .78), borderRadius: BorderRadius.circular(16)), child: Icon(quest.icon, size: 28, color: const Color(0xFF4E8791))), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(quest.title, style: const TextStyle(fontWeight: FontWeight.w800)), Text(quest.hint, style: Theme.of(context).textTheme.bodySmall), const SizedBox(height: 7), LinearProgressIndicator(value: (quest.progress / quest.goal).clamp(0, 1), minHeight: 7)])), const SizedBox(width: 10), Icon(complete ? Icons.check_circle : Icons.radio_button_unchecked, color: complete ? Colors.green : Colors.blueGrey),
     ])));
   }
 }
@@ -129,14 +133,15 @@ class _TrailStop extends StatelessWidget {
   final IconData fallbackIcon;
   final bool unlocked;
   @override
-  Widget build(BuildContext context) => Opacity(opacity: unlocked ? 1 : .62, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: SoftCard(accentColor: unlocked ? const Color(0xFF69BDA5) : const Color(0xFFB7C4D4), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), child: ListTile(contentPadding: EdgeInsets.zero, leading: CircleAvatar(radius: 27, backgroundColor: unlocked ? const Color(0xFFDDF5E4) : const Color(0xFFE7EAF0), child: Text(unlocked ? icon : '🔒', style: const TextStyle(fontSize: 25))), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)), subtitle: Text(subtitle), trailing: Icon(unlocked ? Icons.check_circle : Icons.lock_outline, color: unlocked ? Colors.green : Colors.blueGrey)))));
+  Widget build(BuildContext context) => Opacity(opacity: unlocked ? 1 : .62, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: SoftCard(accentColor: unlocked ? const Color(0xFF69BDA5) : const Color(0xFFB7C4D4), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), child: ListTile(contentPadding: EdgeInsets.zero, leading: CircleAvatar(radius: 27, backgroundColor: unlocked ? const Color(0xFFDDF5E4) : const Color(0xFFE7EAF0), child: unlocked ? Remote3DArt(url: imageUrl, fallbackIcon: fallbackIcon, size: 48) : const Icon(Icons.lock_rounded, size: 25, color: Color(0xFF607D8B))), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)), subtitle: Text(subtitle), trailing: Icon(unlocked ? Icons.check_circle : Icons.lock_outline, color: unlocked ? Colors.green : Colors.blueGrey)))));
 }
 
 
 
 class _AdventureWorldMap extends StatelessWidget {
-  const _AdventureWorldMap({required this.stars});
+  const _AdventureWorldMap({required this.stars, required this.enable3D});
   final int stars;
+  final bool enable3D;
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +161,7 @@ class _AdventureWorldMap extends StatelessWidget {
             const Positioned(left: -35, top: 42, child: _MapIsland(width: 210, height: 118, color: Color(0xFF86CFA8))),
             const Positioned(right: -24, top: 110, child: _MapIsland(width: 190, height: 130, color: Color(0xFF78C49A))),
             const Positioned(left: 64, bottom: -34, child: _MapIsland(width: 245, height: 120, color: Color(0xFF70BE91))),
+            Positioned(left: 38, right: 38, bottom: -22, child: SizedBox(height: 190, child: Local3DModel(assetPath: 'assets/models/water-island.glb', enabled: enable3D, rotationSpeed: 3, fallback: const _MapIsland(width: 245, height: 120, color: Color(0xFF70BE91))))),
             Positioned(left: 18, top: 28, child: _WorldStop(
               title: 'Домик Луми',
               unlocked: true,
@@ -173,6 +179,8 @@ class _AdventureWorldMap extends StatelessWidget {
               unlocked: stars >= 10,
               url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/200/color.webp',
               icon: Icons.castle_rounded,
+              modelPath: 'assets/models/tower-base.glb',
+              enable3D: enable3D,
             )),
             Positioned(right: 18, bottom: 18, child: _WorldStop(
               title: 'Долина',
@@ -208,10 +216,12 @@ class _MapIsland extends StatelessWidget {
 }
 
 class _WorldStop extends StatelessWidget {
-  const _WorldStop({required this.title, required this.unlocked, required this.url, required this.icon});
+  const _WorldStop({required this.title, required this.unlocked, required this.url, required this.icon, this.modelPath, this.enable3D = false});
   final String title, url;
   final bool unlocked;
   final IconData icon;
+  final String? modelPath;
+  final bool enable3D;
   @override
   Widget build(BuildContext context) => Opacity(
     opacity: unlocked ? 1 : .58,
@@ -220,8 +230,12 @@ class _WorldStop extends StatelessWidget {
       children: [
         Stack(alignment: Alignment.center, children: [
           Container(width: 84, height: 84, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .55), boxShadow: const [BoxShadow(color: Color(0x22718C7B), blurRadius: 12, offset: Offset(0, 5))])),
-          if (unlocked) Remote3DArt(url: url, fallbackIcon: icon, size: 78)
-          else const Icon(Icons.lock_rounded, size: 35, color: Color(0xFF607D8B)),
+          if (unlocked && modelPath != null)
+            Local3DModel(assetPath: modelPath!, enabled: enable3D, rotationSpeed: 5, fallback: Icon(icon, size: 42, color: const Color(0xFF4C8C77)))
+          else if (unlocked)
+            Remote3DArt(url: url, fallbackIcon: icon, size: 78)
+          else
+            const Icon(Icons.lock_rounded, size: 35, color: Color(0xFF607D8B)),
         ]),
         Container(
           margin: const EdgeInsets.only(top: 2),
