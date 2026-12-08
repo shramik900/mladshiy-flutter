@@ -18,10 +18,27 @@ class MladshiyMascot extends StatefulWidget {
 
 class _MladshiyMascotState extends State<MladshiyMascot>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2200),
-  )..repeat(reverse: true);
+  late final AnimationController _breath;
+
+  @override
+  void initState() {
+    super.initState();
+    _breath = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    );
+    if (widget.animate) _breath.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant MladshiyMascot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animate && !oldWidget.animate) {
+      _breath.repeat(reverse: true);
+    } else if (!widget.animate && oldWidget.animate) {
+      _breath.stop();
+    }
+  }
 
   @override
   void dispose() {

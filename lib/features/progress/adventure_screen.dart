@@ -66,7 +66,7 @@ class _AdventureScreenState extends State<AdventureScreen> {
                           child: Text('Путешествие начинается!',
                               style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF24445B))),
                         ),
-                        const MladshiyMascot(size: 88, mood: MascotMood.happy),
+                        const MladshiyMascot(size: 88, mood: MascotMood.happy, animate: false),
                       ],
                     ),
                     const Text('Выполняй маленькие задания каждый день и открывай новые остановки.',
