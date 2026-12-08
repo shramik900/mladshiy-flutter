@@ -6,58 +6,58 @@ import '../features/home/home_screen.dart';
 class MladshiyApp extends StatelessWidget {
   const MladshiyApp({super.key});
 
-  static const Color _seed = Color(0xFF368F91);
-  static const Color _ink = Color(0xFF24445B);
-  static const Color _canvas = Color(0xFFF4F8FC);
+  static const Color _ink = Color(0xFF29435B);
+  static const Color _canvas = Color(0xFFF4F8FF);
+  static const Color _primary = Color(0xFF35AFA5);
+  static const Color _secondary = Color(0xFF8271D5);
+  static const Color _coral = Color(0xFFFF987F);
+  static const Color _sunshine = Color(0xFFFFC95C);
 
   ThemeData _buildTheme({required bool highContrast}) {
-    final generated = ColorScheme.fromSeed(
-      seedColor: _seed,
+    final colors = ColorScheme.fromSeed(
+      seedColor: _primary,
       brightness: Brightness.light,
       dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
+    ).copyWith(
+      primary: highContrast ? const Color(0xFF075C58) : _primary,
+      onPrimary: Colors.white,
+      secondary: highContrast ? const Color(0xFF493A91) : _secondary,
+      onSecondary: Colors.white,
+      tertiary: _coral,
+      onTertiary: const Color(0xFF40251F),
+      surface: Colors.white,
+      onSurface: highContrast ? const Color(0xFF101820) : _ink,
+      error: const Color(0xFFB63F37),
+      onError: Colors.white,
+      outline: highContrast ? const Color(0xFF263746) : const Color(0xFFD8E4EF),
+      outlineVariant: highContrast ? const Color(0xFF526574) : const Color(0xFFE7EEF5),
     );
-    final colors = highContrast
-        ? generated.copyWith(
-            primary: const Color(0xFF064B5A),
-            onPrimary: Colors.white,
-            secondary: const Color(0xFF563600),
-            onSecondary: Colors.white,
-            surface: Colors.white,
-            onSurface: const Color(0xFF101820),
-            error: const Color(0xFF9C1B12),
-            onError: Colors.white,
-            outline: const Color(0xFF263746),
-            outlineVariant: const Color(0xFF526574),
-          )
-        : generated.copyWith(
-            primary: const Color(0xFF287C83),
-            secondary: const Color(0xFF7861B2),
-            tertiary: const Color(0xFFE59B36),
-            surface: Colors.white,
-          );
 
-    final baseText = Typography.material2021().black.apply(
+    final base = Typography.material2021().black.apply(
       fontFamily: 'Roboto',
-      bodyColor: highContrast ? const Color(0xFF101820) : _ink,
-      displayColor: highContrast ? const Color(0xFF101820) : _ink,
+      bodyColor: colors.onSurface,
+      displayColor: colors.onSurface,
     );
-    final textTheme = baseText.copyWith(
-      headlineLarge: baseText.headlineLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.12),
-      headlineMedium: baseText.headlineMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.15),
-      headlineSmall: baseText.headlineSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.2),
-      titleLarge: baseText.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-      titleMedium: baseText.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-      bodyLarge: baseText.bodyLarge?.copyWith(height: 1.4),
-      bodyMedium: baseText.bodyMedium?.copyWith(height: 1.35),
+    final text = base.copyWith(
+      displayLarge: base.displayLarge?.copyWith(fontWeight: FontWeight.w900, height: 1.08),
+      displayMedium: base.displayMedium?.copyWith(fontWeight: FontWeight.w900, height: 1.1),
+      headlineLarge: base.headlineLarge?.copyWith(fontWeight: FontWeight.w900, height: 1.12),
+      headlineMedium: base.headlineMedium?.copyWith(fontWeight: FontWeight.w900, height: 1.15),
+      headlineSmall: base.headlineSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.18),
+      titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+      titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+      bodyLarge: base.bodyLarge?.copyWith(height: 1.4),
+      bodyMedium: base.bodyMedium?.copyWith(height: 1.35),
     );
-    final borderColor = highContrast ? const Color(0xFF263746) : const Color(0xFFE0EAF1);
-    final radius = BorderRadius.circular(22);
+
+    final radius = BorderRadius.circular(24);
+    final border = highContrast ? const Color(0xFF263746) : const Color(0xFFE3ECF4);
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colors,
       scaffoldBackgroundColor: highContrast ? Colors.white : _canvas,
-      textTheme: textTheme,
+      textTheme: text,
       visualDensity: VisualDensity.standard,
       splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
@@ -66,26 +66,27 @@ class MladshiyApp extends StatelessWidget {
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleTextStyle: textTheme.titleLarge,
+        titleTextStyle: text.titleLarge,
       ),
       cardTheme: CardThemeData(
         color: Colors.white,
-        elevation: highContrast ? 0 : 1.5,
-        shadowColor: const Color(0x14203B50),
+        surfaceTintColor: Colors.transparent,
+        elevation: highContrast ? 0 : 4,
+        shadowColor: const Color(0x1C29435B),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(color: borderColor, width: highContrast ? 1.8 : 1),
+          side: BorderSide(color: border, width: highContrast ? 1.8 : 1),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        border: OutlineInputBorder(borderRadius: radius),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: borderColor, width: highContrast ? 1.8 : 1),
+          borderSide: BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: radius,
@@ -94,27 +95,55 @@ class MladshiyApp extends StatelessWidget {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(48, 52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          minimumSize: const Size(52, 56),
+          backgroundColor: colors.primary,
+          foregroundColor: Colors.white,
+          elevation: highContrast ? 0 : 3,
+          shadowColor: colors.primary.withValues(alpha: .28),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 50),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          side: BorderSide(color: colors.primary.withValues(alpha: .65), width: highContrast ? 1.8 : 1),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          minimumSize: const Size(52, 54),
+          foregroundColor: colors.primary,
+          backgroundColor: Colors.white,
+          side: BorderSide(color: colors.primary.withValues(alpha: .35), width: 1.5),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: colors.primary,
+          backgroundColor: Colors.white.withValues(alpha: .82),
+          minimumSize: const Size(46, 46),
         ),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? colors.primary : null),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? colors.primary : null,
+        ),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: colors.primary,
+        inactiveTrackColor: colors.primary.withValues(alpha: .16),
+        thumbColor: colors.primary,
+        overlayColor: colors.primary.withValues(alpha: .12),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: _ink,
+        contentTextStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
-      dividerTheme: DividerThemeData(color: colors.outlineVariant.withValues(alpha: .65)),
+      dividerTheme: DividerThemeData(color: colors.outlineVariant),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.primary,
+        linearTrackColor: colors.primary.withValues(alpha: .14),
+      ),
+      extensions: const <ThemeExtension<dynamic>>[],
     );
   }
 
