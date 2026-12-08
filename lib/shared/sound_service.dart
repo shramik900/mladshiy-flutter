@@ -149,11 +149,30 @@ class SoundService {
     } catch (_) {}
   }
 
+  /// Selects the device TTS locale for child-facing prompts.
+  static Future<void> setLanguage(String languageCode) async {
+    const locales = {'ru': 'ru-RU', 'tt': 'tt-RU', 'en': 'en-US'};
+    final locale = locales[languageCode] ?? 'ru-RU';
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString('speech_language', languageCode);
+    } catch (_) {}
+    await _configureSpeech();
+    try {
+      await _tts.setLanguage(locale);
+    } catch (_) {
+      try { await _tts.setLanguage('ru-RU'); } catch (_) {}
+    }
+  }
+
   static Future<void> _configureSpeech() async {
     if (_speechConfigured) return;
     _configureFuture ??= () async {
       try {
-        await _tts.setLanguage('ru-RU');
+        final preferences = await SharedPreferences.getInstance();
+        final language = preferences.getString('speech_language') ?? 'ru';
+        const locales = {'ru': 'ru-RU', 'tt': 'tt-RU', 'en': 'en-US'};
+        await _tts.setLanguage(locales[language] ?? 'ru-RU');
         await _tts.setSpeechRate(await speechRate);
         await _tts.setVolume(await volume);
         _speechConfigured = true;
