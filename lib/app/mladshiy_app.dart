@@ -33,7 +33,7 @@ class MladshiyApp extends StatelessWidget {
     );
 
     final base = Typography.material2021().black.apply(
-      fontFamily: 'Roboto',
+      fontFamily: 'Nunito',
       bodyColor: colors.onSurface,
       displayColor: colors.onSurface,
     );

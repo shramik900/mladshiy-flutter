@@ -18,6 +18,11 @@ dev_dependencies:
   flutter_lints: ^5.0.0
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito[wght].ttf
+          weight: 200
   assets:
     - assets/images/
     - assets/animations/
