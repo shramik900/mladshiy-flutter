@@ -127,13 +127,38 @@ class _WordGame extends StatefulWidget {
   @override State<_WordGame> createState() => _WordGameState();
 }
 class _WordGameState extends State<_WordGame> {
-  late List<String> _letters; final List<String> _answer = []; late String _word;
-  @override void initState() { super.initState(); _reset(); }
-  void _reset() { _word = widget.level >= 2 ? 'КОТЫ' : 'КОТ'; _letters = _word.split('')..shuffle(); _answer.clear(); }
-  void _choose(int i) {
-    setState(() => _answer.add(_letters.removeAt(i)));
-    if (_answer.join() == _word) { widget.onComplete(); }
-    else if (_answer.length == _word.length) { SoundService.mistake(); setState(_reset); }
+  late List<String> _letters;
+  final List<String> _answer = [];
+  late String _word;
+  late int _level;
+
+  @override
+  void initState() {
+    super.initState();
+    _level = widget.level.clamp(1, 5);
+    _reset();
+  }
+
+  void _reset() {
+    const words = ['КОТ', 'МАК', 'ЛИСА', 'КОШКА', 'СОБАКА'];
+    _word = words[_level - 1];
+    _letters = _word.split('')..shuffle();
+    _answer.clear();
+  }
+
+  Future<void> _choose(int index) async {
+    setState(() => _answer.add(_letters.removeAt(index)));
+    if (_answer.join() == _word) {
+      _level = await AdaptiveDifficultyService.recordAnswer('word_builder', correct: true);
+      if (!mounted) return;
+      widget.onComplete();
+      setState(_reset);
+    } else if (_answer.length == _word.length) {
+      _level = await AdaptiveDifficultyService.recordAnswer('word_builder', correct: false);
+      if (!mounted) return;
+      await SoundService.mistake();
+      setState(_reset);
+    }
   }
   @override Widget build(BuildContext context) => _GameShell(title: widget.t('Конструктор слов', 'Сүзләр төзү', 'Word builder'), instruction: widget.t('Собери слово «$_word» из букв.', 'Хәрефләрдән «$_word» сүзен җый.', 'Build “$_word” from the letters.'), color: const Color(0xFF68A9D7), child: Column(children: [
     Container(width: double.infinity, padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: const Color(0xFFEAF4FC), borderRadius: BorderRadius.circular(22)), child: Text(_answer.join(' '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 5))),

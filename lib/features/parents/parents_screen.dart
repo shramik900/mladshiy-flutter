@@ -76,7 +76,9 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
       _todayStars = p.getInt('daily_${day}_stars') ?? 0;
       _loaded = true;
     });
-    _loadAvailableVoices(savedVoice);
+    _voiceLocaleAvailable = await SoundService.setLanguage(_language);
+    await _loadAvailableVoices(savedVoice);
+    if (mounted) setState(() {});
   }
 
   Future<void> _loadAvailableVoices(String savedVoice) async {
@@ -114,7 +116,7 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
     await SoundService.setVoice(_voiceName.isEmpty ? null : _voiceName);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Настройки сохранены')),
+        SnackBar(content: Text(context.tr('Настройки сохранены'))),
       );
     }
   }
