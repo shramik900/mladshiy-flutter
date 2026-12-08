@@ -244,10 +244,9 @@ class MladshiyApp extends StatelessWidget {
             SessionTracker(child: child ?? const SizedBox.shrink()),
           ],
         ),
-        home: HomeScreen(enable3D: enable3D),
+            home: HomeScreen(enable3D: enable3D),
           );
         },
-      ),
       );
 }
 
