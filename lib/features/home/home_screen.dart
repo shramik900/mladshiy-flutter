@@ -9,7 +9,6 @@ import '../games/games_screen.dart';
 import '../../shared/soft_card.dart';
 import '../../shared/mascot.dart';
 import '../../shared/illustration_fallback.dart';
-import '../../shared/sound_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
