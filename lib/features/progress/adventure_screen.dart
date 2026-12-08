@@ -318,7 +318,7 @@ class _AdventurePathPainter extends CustomPainter {
     for (final metric in path.computeMetrics()) {
       var distance = 0.0;
       while (distance < metric.length) {
-        final segment = metric.extractPath(distance, (distance + 13).clamp(0, metric.length));
+        final segment = metric.extractPath(distance, (distance + 13).clamp(0.0, metric.length).toDouble());
         canvas.drawPath(segment, center);
         distance += 25;
       }
