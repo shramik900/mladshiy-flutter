@@ -27,7 +27,7 @@ record_permission = 'android.permission.RECORD_AUDIO'
 if record_permission not in text:
     text = text.replace(
         '<application',
-        '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n'
+        '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
         '    <application',
         1,
     )
