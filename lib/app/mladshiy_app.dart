@@ -194,8 +194,15 @@ class MladshiyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Locale>(
         valueListenable: AppLanguage.locale,
-        builder: (context, locale, child) => MaterialApp(
-        locale: locale,
+        builder: (context, locale, child) {
+          // Flutter's built-in MaterialLocalizations does not include Tatar.
+          // Keep the app's own TT translations in AppLanguage, while using
+          // Russian for framework-owned labels, tooltips and AppBar controls.
+          final materialLocale = locale.languageCode == 'tt'
+              ? const Locale('ru')
+              : locale;
+          return MaterialApp(
+        locale: materialLocale,
         supportedLocales: const [Locale('ru'), Locale('tt'), Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         title: 'Младший',
@@ -238,6 +245,8 @@ class MladshiyApp extends StatelessWidget {
           ],
         ),
         home: HomeScreen(enable3D: enable3D),
+          );
+        },
       ),
       );
 }
