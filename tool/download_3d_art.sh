@@ -36,5 +36,7 @@ download_art "leaf.webp" "https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/ob
 download_art "travel.webp" "https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/fa6099-travel/dynamic/400/color.webp"
 download_art "notebook.webp" "https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/400/color.webp"
 download_art "rocket.webp" "https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/744cc0-rocket/dynamic/400/color.webp"
+download_art "money-bag.webp" "https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/36f0c6-money-bag/dynamic/400/color.webp"
+download_art "shape.webp" "https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/1c6625-3d/front/400/color.webp"
 
 echo "3D illustration download pass complete. Available files: $(find assets/images -maxdepth 1 -name '*.webp' | wc -l | tr -d ' ')"
