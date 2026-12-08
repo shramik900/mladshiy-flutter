@@ -121,6 +121,21 @@ void main() {
     expect(find.text('Исследуй мир Луми'), findsOneWidget);
   });
 
+  testWidgets('Tatar app language keeps Material AppBar localizations available', (tester) async {
+    AppLanguage.locale.value = const Locale('tt');
+    await tester.pumpWidget(const MladshiyApp(enable3D: false));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final explore = find.text('Өйрәнергә');
+    await tester.ensureVisible(explore);
+    await tester.tap(explore);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.text('Зур Луми дөньясы'), findsOneWidget);
+  });
+
   testWidgets('Lumi world exposes exploration places and animal discovery', (tester) async {
     // This screen uses the app-wide language notifier rather than MaterialApp.locale.
     AppLanguage.locale.value = const Locale('ru');
