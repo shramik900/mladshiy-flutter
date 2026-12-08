@@ -25,15 +25,23 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   AgeBand _ageBand = AgeBand.threeToFour;
   String _childName = 'Малыш';
   int _stars = 0;
+  late final AnimationController _heroMotion;
 
   @override
   void initState() {
     super.initState();
+    _heroMotion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900))..repeat(reverse: true);
     _load();
+  }
+
+  @override
+  void dispose() {
+    _heroMotion.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -133,23 +141,30 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          SizedBox(
-                            width: 116,
-                            height: 116,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                if (widget.enable3D)
-                                  Local3DModel(
-                                    assetPath: 'assets/models/character-male-a.glb',
-                                    enabled: widget.enable3D,
-                                    rotationSpeed: 5,
-                                    fallback: const MladshiyMascot(size: 96, mood: MascotMood.happy),
-                                  )
-                                else
-                                  const MladshiyMascot(size: 96, mood: MascotMood.happy),
-                                Lottie.asset('assets/animations/lumi_sparkles.json', repeat: true),
-                              ],
+                          AnimatedBuilder(
+                            animation: _heroMotion,
+                            builder: (context, child) => Transform.translate(
+                              offset: Offset(0, -4 * Curves.easeInOut.transform(_heroMotion.value)),
+                              child: child,
+                            ),
+                            child: SizedBox(
+                              width: 116,
+                              height: 116,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  if (widget.enable3D)
+                                    Local3DModel(
+                                      assetPath: 'assets/models/character-male-a.glb',
+                                      enabled: widget.enable3D,
+                                      rotationSpeed: 5,
+                                      fallback: const MladshiyMascot(size: 96, mood: MascotMood.happy),
+                                    )
+                                  else
+                                    const MladshiyMascot(size: 96, mood: MascotMood.happy),
+                                  Lottie.asset('assets/animations/lumi_sparkles.json', repeat: true),
+                                ],
+                              ),
                             ),
                           ),
                         ],
