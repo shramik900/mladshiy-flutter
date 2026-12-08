@@ -23,6 +23,7 @@ class _LearningScreenState extends State<LearningScreen> {
   bool _answered = false;
   bool _soundEnabled = true;
   bool _earnedStarThisAnswer = false;
+  int _mistakesForItem = 0;
 
   @override
   void initState() {
@@ -53,6 +54,7 @@ class _LearningScreenState extends State<LearningScreen> {
 
     final item = _items[_index];
     final correct = value == item.correctIndex;
+    if (!correct) _mistakesForItem++;
     var earnedStar = false;
     if (correct) {
       final prefs = await SharedPreferences.getInstance();
@@ -79,7 +81,9 @@ class _LearningScreenState extends State<LearningScreen> {
     }
     await _speak(correct
         ? 'Ура, правильно! ${item.explanation}'
-        : 'Хорошая попытка! ${item.explanation}');
+        : _mistakesForItem == 1
+            ? 'Хорошая попытка. Послушай подсказку. ${item.explanation}'
+            : 'Не спеши. Давай попробуем ещё раз вместе. ${item.explanation}');
   }
 
   void _next() {
@@ -92,7 +96,17 @@ class _LearningScreenState extends State<LearningScreen> {
       _selected = null;
       _answered = false;
       _earnedStarThisAnswer = false;
+      _mistakesForItem = 0;
     });
+  }
+
+  void _tryAgain() {
+    setState(() {
+      _selected = null;
+      _answered = false;
+      _earnedStarThisAnswer = false;
+    });
+    _speak('Попробуй ещё раз. Ты справишься!');
   }
 
   @override
@@ -336,6 +350,14 @@ class _LearningScreenState extends State<LearningScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
+                  if (!isCorrect) ...[
+                    OutlinedButton.icon(
+                      onPressed: _tryAgain,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: const Text('Попробовать ещё раз'),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   FilledButton.icon(
                     onPressed: _next,
                     icon: Icon(_index + 1 >= _items.length ? Icons.check_rounded : Icons.arrow_forward_rounded),

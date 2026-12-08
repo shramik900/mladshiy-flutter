@@ -23,6 +23,7 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
   final _name = TextEditingController();
   AgeBand _age = AgeBand.threeToFour;
   bool _sound = true;
+  bool _reading = true;
   bool _calm = false;
   int _minutes = 30;
   double _volume = 1;
@@ -45,6 +46,7 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
       _name.text = p.getString('child_name') ?? 'Малыш';
       _age = AgeBandLabel.fromStorage(p.getString('age_band'));
       _sound = p.getBool('sound_enabled') ?? true;
+      _reading = p.getBool('reading_enabled') ?? true;
       _calm = p.getBool('calm_mode') ?? false;
       _minutes = (p.getInt('daily_minutes') ?? 30).clamp(10, 120).toInt();
       _volume = p.getDouble('sound_volume') ?? 1;
@@ -69,9 +71,11 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
     await p.setString('child_name', _name.text.trim().isEmpty ? 'Малыш' : _name.text.trim());
     await p.setString('age_band', _age.storageValue);
     await p.setBool('sound_enabled', _sound);
+    await p.setBool('reading_enabled', _reading);
     await p.setBool('calm_mode', _calm);
     await p.setInt('daily_minutes', _minutes);
     await SoundService.setEnabled(_sound);
+    await SoundService.setReadingEnabled(_reading);
     await SoundService.setVolume(_volume);
     await SoundService.setSpeechRate(_speechRate);
     await SoundService.setVoice(_voiceName.isEmpty ? null : _voiceName);
@@ -144,6 +148,18 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
             },
             title: const Text('Звук и озвучка', style: TextStyle(fontWeight: FontWeight.w800)),
             subtitle: const Text('Голосовые подсказки и игровые звуки'),
+          ),
+          SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            tileColor: Colors.white,
+            value: _reading,
+            onChanged: (value) async {
+              setState(() => _reading = value);
+              await SoundService.setReadingEnabled(value);
+            },
+            title: const Text('Читать задания вслух', style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: const Text('Можно отключить речь, оставив игровые звуки'),
           ),
           const SizedBox(height: 12),
           _settingPanel(
