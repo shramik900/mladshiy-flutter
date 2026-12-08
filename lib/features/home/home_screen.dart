@@ -379,8 +379,6 @@ class _GamesFeatureCard extends StatelessWidget {
   );
 }
 
-}
-
 class _SubjectShortcut {
   const _SubjectShortcut(this.title, this.subtitle, this.icon, this.color, this.subject, this.imageUrl, this.imageAsset);
   final String title;
