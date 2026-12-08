@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// Real 3D-rendered CC0 illustrations from 3dicons.co.
-/// Network images are optional: every use has a dimensional local fallback.
+/// Local CC0 3D-rendered WebP illustration with a dimensional Flutter fallback.
 class Remote3DArt extends StatelessWidget {
   const Remote3DArt({
     super.key,
-    required this.url,
+    this.assetPath,
+    this.url,
     required this.fallbackIcon,
     this.size = 76,
     this.accentColor = const Color(0xFF72BFB3),
   });
 
-  final String url;
+  final String? assetPath;
+  final String? url;
   final IconData fallbackIcon;
   final double size;
   final Color accentColor;
@@ -39,16 +40,28 @@ class Remote3DArt extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: Image.network(
-          url,
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.medium,
-          loadingBuilder: (context, child, progress) =>
-              progress == null ? child : _fallback(),
-          errorBuilder: (context, error, stackTrace) => _fallback(),
-        ),
+  Widget build(BuildContext context) {
+    final path = assetPath;
+    final imageUrl = url;
+    final Widget image;
+    if (path != null && path.isNotEmpty) {
+      image = Image.asset(
+        path,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (context, error, stackTrace) => _fallback(),
       );
+    } else if (imageUrl != null && imageUrl.isNotEmpty) {
+      image = Image.network(
+        imageUrl,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (context, error, stackTrace) => _fallback(),
+        loadingBuilder: (context, child, progress) => progress == null ? child : _fallback(),
+      );
+    } else {
+      image = _fallback();
+    }
+    return SizedBox(width: size, height: size, child: image);
+  }
 }
