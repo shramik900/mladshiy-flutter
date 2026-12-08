@@ -82,8 +82,8 @@ void main() {
     await tester.tap(gamesButton);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 900));
-    expect(find.text('Игры Луми'), findsOneWidget);
-    Navigator.of(tester.element(find.byType(GamesScreen))).pop();
+    expect(find.text('Играй и узнавай'), findsOneWidget);
+    await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 700));
 
     final adventureButton = find.text('Приключение Луми');
@@ -122,6 +122,8 @@ void main() {
     expect(find.text('Найди пары'), findsOneWidget);
     expect(find.text('Посчитай предметы'), findsOneWidget);
     expect(find.text('Подбери форму'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
     expect(find.text('Продолжи узор'), findsOneWidget);
   });
 
