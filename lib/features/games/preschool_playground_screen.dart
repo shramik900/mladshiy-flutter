@@ -20,9 +20,23 @@ class _PreschoolPlaygroundScreenState extends State<PreschoolPlaygroundScreen> {
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() { _stars = p.getInt('playground_stars') ?? 0; _completed = p.getInt('playground_completed') ?? 0; _language = p.getString('app_language') ?? 'ru'; _wordLevel = p.getInt('adaptive_word_builder_level') ?? 1; _loaded = true; });
+    try {
+      final p = await SharedPreferences.getInstance().timeout(const Duration(seconds: 4));
+      if (!mounted) return;
+      setState(() {
+        _stars = p.getInt('playground_stars') ?? 0;
+        _completed = p.getInt('playground_completed') ?? 0;
+        _language = p.getString('app_language') ?? AppLanguage.locale.value.languageCode;
+        _wordLevel = p.getInt('adaptive_word_builder_level') ?? 1;
+        _loaded = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _language = AppLanguage.locale.value.languageCode;
+        _loaded = true;
+      });
+    }
     await SoundService.setLanguage(_language);
   }
   String _t(String ru, String tt, String en) => _language == 'tt' ? tt : _language == 'en' ? en : ru;

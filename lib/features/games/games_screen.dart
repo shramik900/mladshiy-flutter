@@ -47,7 +47,7 @@ class _GamesScreenState extends State<GamesScreen> {
       _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/36f0c6-money-bag/dynamic/400/color.webp', assetPath: 'assets/images/money-bag.webp', fallbackIcon: Icons.shopping_basket_rounded, title: 'Разложи по домикам', subtitle: 'Перетащи предметы в нужную корзинку', onTap: () => _open(context, const SortingGame(), 'Разложи предметы по правильным домикам.')),
       _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/19312f-picture/dynamic/400/color.webp', assetPath: 'assets/images/picture.webp', fallbackIcon: Icons.extension_rounded, title: 'Найди пары', subtitle: 'Открой одинаковые картинки', onTap: () => _open(context, const MatchingGame(), 'Открывай карточки и находи одинаковые пары.')),
       _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/dd7474-calculator/dynamic/400/color.webp', assetPath: 'assets/images/calculator.webp', fallbackIcon: Icons.calculate_rounded, title: 'Посчитай предметы', subtitle: 'Сосчитай и выбери правильное число', onTap: () => _open(context, CountingGame(ageBand: widget.ageBand), 'Посчитай предметы и выбери число.')),
-      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/1c6625-3d/front/400/color.webp', assetPath: 'assets/images/shape.webp', fallbackIcon: Icons.category_rounded, title: 'Подбери форму', subtitle: 'Найди домик для каждой фигуры', onTap: () => _open(context, const ShapeGame(), 'Подбери домик для каждой геометрической фигуры.')),
+      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/1c6625-3d/front/400/color.webp', assetPath: 'assets/images/shape.webp', fallbackIcon: Icons.route_rounded, title: 'Проведи робота', subtitle: 'Построй безопасный путь по клеткам', onTap: () => _open(context, const RobotPathGame(), 'Помоги роботу пройти по дорожке к дому.')),
       _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/a68576-puzzle/dynamic/400/color.webp', assetPath: 'assets/images/puzzle.webp', fallbackIcon: Icons.extension_rounded, title: 'Продолжи узор', subtitle: 'Выбери, какая картинка будет следующей', onTap: () => _open(context, PatternGame(ageBand: widget.ageBand), 'Посмотри на картинки и продолжи узор.')),
     ]),
   );
@@ -210,6 +210,112 @@ class _CountingGameState extends State<CountingGame> {
   @override Widget build(BuildContext context) { final options = widget.ageBand == '5-6' ? [max(1,count-1),count,count+1] : [max(1,count-1),count,count+1]; return Scaffold(appBar: AppBar(title: const Text('Посчитай предметы')), body: Center(child: Padding(padding: const EdgeInsets.all(22), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('Раунд ${min(round+1,5)} из 5  •  Верно: $score', style: const TextStyle(fontWeight: FontWeight.bold)), const SizedBox(height: 20), const Text('Сколько предметов?', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800)), const SizedBox(height: 22), Wrap(alignment: WrapAlignment.center, children: List.generate(count, (i) => const Padding(padding: EdgeInsets.all(5), child: Text('🍎', style: TextStyle(fontSize: 42))))), const SizedBox(height: 28), Row(children: options.toSet().map((n) => Expanded(child: Padding(padding: const EdgeInsets.all(5), child: FilledButton(onPressed: finished ? null : () => _answer(n), child: Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text('$n', style: const TextStyle(fontSize: 25))))))).toList())])))); }
 }
 
+
+
+
+/// A route-planning game: children build a path one neighboring tile at a time.
+class RobotPathGame extends StatefulWidget {
+  const RobotPathGame({super.key});
+  @override
+  State<RobotPathGame> createState() => _RobotPathGameState();
+}
+
+class _RobotPathGameState extends State<RobotPathGame> {
+  static const _path = [0, 1, 4, 5, 8];
+  static const _blocked = {2, 6};
+  final List<int> _steps = [0];
+  bool _complete = false;
+
+  void _tap(int cell) {
+    if (_complete || _steps.contains(cell) || _blocked.contains(cell)) return;
+    final previous = _steps.last;
+    final adjacent = (previous ~/ 3 == cell ~/ 3 && (previous - cell).abs() == 1) ||
+        (previous % 3 == cell % 3 && (previous - cell).abs() == 3);
+    if (!adjacent || cell != _path[_steps.length]) {
+      GameRewards.mistakeFeedback();
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        duration: Duration(milliseconds: 650),
+        content: Text('Попробуй соседнюю клетку на правильной дорожке!'),
+      ));
+      return;
+    }
+    setState(() {
+      _steps.add(cell);
+      _complete = cell == 8;
+    });
+    GameRewards.dropFeedback();
+    if (_complete) _finish();
+  }
+
+  Future<void> _finish() async {
+    await GameRewards.recordWin('robot_path');
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      builder: (_) => const _RewardDialog(
+        title: 'Робот добрался домой! 🤖',
+        message: 'Ты построил безопасный маршрут и получил звёздочку ⭐',
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Проведи робота')),
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const Text('Начни у робота и проведи его к домику. Иди только по соседним клеткам.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 22),
+              Expanded(
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: GridView.count(
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisCount: 3,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      children: List.generate(9, (cell) {
+                        final visited = _steps.contains(cell);
+                        final start = cell == 0;
+                        final goal = cell == 8;
+                        return Material(
+                          color: _blocked.contains(cell)
+                              ? const Color(0xFFE7EAF0)
+                              : visited ? const Color(0xFFDDF5E4) : const Color(0xFFEAF3FF),
+                          borderRadius: BorderRadius.circular(22),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(22),
+                            onTap: () => _tap(cell),
+                            child: Center(
+                              child: Text(
+                                start ? '🤖' : goal ? '🏡' : _blocked.contains(cell) ? '🪨' : visited ? '👣' : '·',
+                                style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w900),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                ),
+              ),
+              Text('Пройдено клеток: ${_steps.length} из ${_path.length}',
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+              TextButton.icon(
+                onPressed: () => setState(() { _steps..clear()..add(0); _complete = false; }),
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Начать сначала'),
+              ),
+            ],
+          ),
+        ),
+      );
+}
 
 class ShapeGame extends StatefulWidget {
   const ShapeGame({super.key});
