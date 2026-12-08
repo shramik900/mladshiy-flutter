@@ -227,6 +227,7 @@ class SoundService {
     try {
       await SystemSound.play(SystemSoundType.click);
     } catch (_) {}
+    await playEffect('sfx/tap.mp3');
   }
 
   static Future<void> success() async {
