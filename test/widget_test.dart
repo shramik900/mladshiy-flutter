@@ -55,8 +55,12 @@ void main() {
 
 
   testWidgets('home navigation opens games, adventure and parent-gated progress', (tester) async {
+    tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(900, 1200);
-    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
     await tester.pumpWidget(const MladshiyApp());
     await tester.pump(const Duration(milliseconds: 100));
 
