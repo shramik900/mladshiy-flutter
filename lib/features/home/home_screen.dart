@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../games/games_screen.dart';
 import '../learning/data/learning_content.dart';
 import '../learning/learning_screen.dart';
 import '../parents/parents_screen.dart';
-import '../progress/progress_screen.dart';
 import '../progress/adventure_screen.dart';
-import '../games/games_screen.dart';
-import '../../shared/soft_card.dart';
+import '../progress/progress_screen.dart';
 import '../../shared/mascot.dart';
-import '../../shared/illustration_fallback.dart';
+import '../../shared/soft_card.dart';
+import '../../shared/sound_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -20,83 +22,306 @@ class _HomeScreenState extends State<HomeScreen> {
   AgeBand _ageBand = AgeBand.threeToFour;
   String _childName = 'Малыш';
   int _stars = 0;
+
   @override
-  void initState() { super.initState(); _load(); }
-  Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() {
-      _ageBand = AgeBandLabel.fromStorage(p.getString('age_band'));
-      _childName = p.getString('child_name') ?? 'Малыш';
-      _stars = p.getInt('stars') ?? 0;
-    });
+  void initState() {
+    super.initState();
+    _load();
   }
+
+  Future<void> _load() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      setState(() {
+        _ageBand = AgeBandLabel.fromStorage(preferences.getString('age_band'));
+        _childName = preferences.getString('child_name') ?? 'Малыш';
+        _stars = preferences.getInt('stars') ?? 0;
+      });
+    } catch (_) {
+      // Keep the home screen usable if local preferences are unavailable.
+    }
+  }
+
   String get _timeGreeting {
     final hour = DateTime.now().hour;
     if (hour < 11) return 'Доброе утро';
     if (hour < 18) return 'Добрый день';
     return 'Добрый вечер';
   }
+
   Future<void> _open(Widget page) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => page),
+    );
     await _load();
   }
+
+  Future<void> _read(String text) => SoundService.speak(text);
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
-      Row(children: [const MladshiyMascot(size: 58), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$_timeGreeting, $_childName!', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)), Text(_ageBand.label, style: Theme.of(context).textTheme.bodyMedium)])), IconButton(onPressed: () => _open(const ParentsScreen()), icon: const Icon(Icons.settings_rounded))]),
-      const SizedBox(height: 22),
-      Container(
-        padding: const EdgeInsets.fromLTRB(18, 16, 16, 18),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFFE2F7F5), Color(0xFFEAF0FF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: const Color(0xFFD4EAEF)),
+  Widget build(BuildContext context) {
+    final subjects = <_SubjectShortcut>[
+      const _SubjectShortcut('Буквы и звуки', 'Слушаем и повторяем', Icons.record_voice_over_rounded, Color(0xFF55B8AD), 'Речь'),
+      const _SubjectShortcut('Счёт вокруг нас', 'Учимся считать', Icons.calculate_rounded, Color(0xFF7E8DE0), 'Математика'),
+      const _SubjectShortcut('Формы и цвета', 'Ищем и сравниваем', Icons.palette_rounded, Color(0xFFFFA66F), 'Внимание'),
+      const _SubjectShortcut('Умные задачки', 'Думаем и решаем', Icons.extension_rounded, Color(0xFF9A82D8), 'Логика'),
+      const _SubjectShortcut('Мир вокруг', 'Узнаём природу', Icons.eco_rounded, Color(0xFF69B987), 'Окружающий мир'),
+    ];
+
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
+          children: [
+            Row(
+              children: [
+                const MladshiyMascot(size: 58, mood: MascotMood.happy),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$_timeGreeting, $_childName!',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                      ),
+                      Text(_ageBand.label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF627B8D), fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ),
+                IconButton.filledTonal(
+                  tooltip: 'Настройки для родителей',
+                  onPressed: () => _open(const ParentsScreen()),
+                  icon: const Icon(Icons.settings_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            Clay3DCard(
+              padding: const EdgeInsets.all(18),
+              radius: 30,
+              backgroundColor: const Color(0xFFE4F7F4),
+              accentColor: const Color(0xFF51B9AC),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Positioned(right: 12, top: -34, child: _GlowBubble(size: 94, color: Color(0x55FFFFFF))),
+                  const Positioned(right: 100, bottom: -34, child: _GlowBubble(size: 54, color: Color(0x44FFD58B))),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Привет, я Луми!', style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: const Color(0xFF24445B), fontWeight: FontWeight.w900)),
+                                const SizedBox(height: 7),
+                                Text('Давай играть, учиться и открывать удивительный мир!', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: const Color(0xFF456579), fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const MladshiyMascot(size: 106, mood: MascotMood.happy),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .78), borderRadius: BorderRadius.circular(18)),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.star_rounded, color: Color(0xFFE7AC2C), size: 25),
+                                const SizedBox(width: 6),
+                                Text('$_stars звёзд', style: const TextStyle(color: Color(0xFF38556A), fontWeight: FontWeight.w900)),
+                              ],
+                            ),
+                          ),
+                          const Spacer(),
+                          ClayButton(
+                            label: 'Начать',
+                            icon: Icons.play_arrow_rounded,
+                            onPressed: () => _open(LearningScreen(ageBand: _ageBand)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text('Выбери занятие', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+            const SizedBox(height: 12),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 540 ? 3 : 2;
+                final gap = 12.0;
+                final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: subjects.map((subject) => SizedBox(
+                    width: width,
+                    child: _SubjectCard(
+                      subject: subject,
+                      onTap: () => _open(LearningScreen(ageBand: _ageBand, subject: subject.subject)),
+                      onLongPress: () => _read('${subject.title}. ${subject.subtitle}. Нажми, чтобы начать занятие.'),
+                    ),
+                  )).toList(),
+                );
+              },
+            ),
+            const SizedBox(height: 24),
+            Text('Мир Луми', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+            const SizedBox(height: 12),
+            _HomeAction(
+              title: 'Игры Луми',
+              subtitle: 'Пять весёлых мини-игр',
+              icon: Icons.sports_esports_rounded,
+              color: const Color(0xFF8A83D8),
+              onTap: () => _open(GamesScreen(ageBand: _ageBand.storageValue)),
+              onLongPress: () => _read('Игры Луми. Пять весёлых мини-игр.'),
+            ),
+            const SizedBox(height: 10),
+            _HomeAction(
+              title: 'Приключение Луми',
+              subtitle: 'Квесты и новые места на карте',
+              icon: Icons.map_rounded,
+              color: const Color(0xFF54B89D),
+              onTap: () => _open(const AdventureScreen()),
+              onLongPress: () => _read('Приключение Луми. Выполняй квесты и открывай новые места.'),
+            ),
+            const SizedBox(height: 10),
+            _HomeAction(
+              title: 'Мои звёзды и достижения',
+              subtitle: 'Собирай добрые награды',
+              icon: Icons.emoji_events_rounded,
+              color: const Color(0xFFE5A94A),
+              onTap: () => _open(const ProgressScreen()),
+              onLongPress: () => _read('Мои звёзды и достижения. Посмотрим, сколько наград ты собрал.'),
+            ),
+          ],
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          LayoutBuilder(builder: (context, constraints) {
-            const greeting = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Привет, я Луми!', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF24445B))),
-              SizedBox(height: 6),
-              Text('Давай узнавать новое вместе!', style: TextStyle(fontSize: 14, color: Color(0xFF456579))),
-            ]);
-            if (constraints.maxWidth < 360) {
-              return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                greeting,
-                SizedBox(height: 8),
-                Align(alignment: Alignment.centerRight, child: LottieIllustration(assetPath: 'assets/animations/lumi_wave.json', width: 82, height: 82, fallback: const MladshiyMascot(size: 82))),
-              ]);
-            }
-            return const Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Expanded(child: greeting),
-              LottieIllustration(assetPath: 'assets/animations/lumi_wave.json', width: 112, height: 112, fallback: MladshiyMascot(size: 112)),
-            ]);
-          }),
-          const SizedBox(height: 8),
-          LayoutBuilder(builder: (context, constraints) {
-            final stars = Row(mainAxisSize: MainAxisSize.min, children: [
-              const Text('⭐', style: TextStyle(fontSize: 25)),
-              const SizedBox(width: 8),
-              Text('$_stars звёзд', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF24445B))),
-            ]);
-            final start = ClayButton(
-              label: 'Начать',
-              icon: Icons.play_arrow_rounded,
-              onPressed: () => _open(LearningScreen(ageBand: _ageBand)),
-            );
-            if (constraints.maxWidth < 330) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [stars, const SizedBox(height: 10), start],
-              );
-            }
-            return Row(children: [stars, const Spacer(), start]);
-          }),
-        ]),
       ),
-      const SizedBox(height: 18), Text('Выбери занятие', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)), const SizedBox(height: 10),
-      ...const [('🗣️','Буквы и звуки','Речь'),('🔢','Счёт вокруг нас','Математика'),('🎨','Формы и цвета','Внимание'),('🧩','Умные задачки','Логика'),('🌿','Мир вокруг','Окружающий мир')].map((item) => Padding(padding: const EdgeInsets.only(bottom: 9), child: SoftCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13), child: Row(children: [Text(item.$1, style: const TextStyle(fontSize: 28)), const SizedBox(width: 14), Expanded(child: Text(item.$2, style: const TextStyle(fontWeight: FontWeight.w600))), IconButton(onPressed: () => _open(LearningScreen(ageBand: _ageBand, subject: item.$3)), icon: const Icon(Icons.arrow_forward_rounded))])))),
-      const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => _open(GamesScreen(ageBand: _ageBand.storageValue)), icon: const Icon(Icons.sports_esports_rounded), label: const Text('Игры Луми')), const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => _open(const AdventureScreen()), icon: const Icon(Icons.map_rounded), label: const Text('Приключение Луми')), const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => _open(const ProgressScreen()), icon: const Icon(Icons.emoji_events_outlined), label: const Text('Мои звёзды и достижения')),
-    ])),
-  );
+    );
+  }
+}
+
+class _SubjectShortcut {
+  const _SubjectShortcut(this.title, this.subtitle, this.icon, this.color, this.subject);
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final String subject;
+}
+
+class _SubjectCard extends StatelessWidget {
+  const _SubjectCard({required this.subject, required this.onTap, required this.onLongPress});
+  final _SubjectShortcut subject;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  @override
+  Widget build(BuildContext context) => Clay3DCard(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        semanticLabel: '${subject.title}. ${subject.subtitle}',
+        padding: const EdgeInsets.all(14),
+        radius: 24,
+        accentColor: subject.color,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [Color.lerp(subject.color, Colors.white, .34)!, subject.color]),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [BoxShadow(color: subject.color.withValues(alpha: .22), blurRadius: 0, offset: const Offset(0, 4))],
+              ),
+              child: Icon(subject.icon, color: Colors.white, size: 30),
+            ),
+            const SizedBox(height: 12),
+            Text(subject.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF29465C), fontSize: 16, fontWeight: FontWeight.w900, height: 1.15)),
+            const SizedBox(height: 4),
+            Text(subject.subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF6A8090), fontSize: 12, fontWeight: FontWeight.w700)),
+          ],
+        ),
+      );
+}
+
+class _HomeAction extends StatelessWidget {
+  const _HomeAction({required this.title, required this.subtitle, required this.icon, required this.color, required this.onTap, required this.onLongPress});
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  @override
+  Widget build(BuildContext context) => Clay3DCard(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        semanticLabel: '$title. $subtitle',
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        radius: 22,
+        accentColor: color,
+        child: Row(
+          children: [
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [Color.lerp(color, Colors.white, .3)!, color]),
+                borderRadius: BorderRadius.circular(17),
+              ),
+              child: Icon(icon, color: Colors.white, size: 27),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: const TextStyle(color: Color(0xFF6A8090), fontSize: 12, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_rounded, color: color, size: 26),
+          ],
+        ),
+      );
+}
+
+class _GlowBubble extends StatelessWidget {
+  const _GlowBubble({required this.size, required this.color});
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: ExcludeSemantics(
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color,
+              boxShadow: [BoxShadow(color: color.withValues(alpha: .35), blurRadius: 22, spreadRadius: 5)],
+            ),
+          ),
+        ),
+      );
 }
