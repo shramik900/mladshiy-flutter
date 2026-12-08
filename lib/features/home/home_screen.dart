@@ -3,6 +3,7 @@ import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../games/games_screen.dart';
+import '../animals/animal_world_screen.dart';
 import '../learning/data/learning_content.dart';
 import '../learning/learning_screen.dart';
 import '../parents/parents_screen.dart';
@@ -214,6 +215,18 @@ class _HomeScreenState extends State<HomeScreen> {
               onLongPress: () => _read('Игры Луми. Пять весёлых мини-игр.'),
             ),
             const SizedBox(height: 10),
+            const SizedBox(height: 10),
+            _HomeAction(
+              title: 'Животные Луми',
+              subtitle: 'Знакомимся с животными и их домами',
+              icon: Icons.pets_rounded,
+              color: const Color(0xFF67B88D),
+              onTap: () => _open(AnimalWorldScreen(
+                ageBand: _ageBand,
+                enable3D: widget.enable3D,
+              )),
+              onLongPress: () => _read('Животные Луми. Выбери животное и узнай о нём интересный факт.'),
+            ),
             _HomeAction(
               title: 'Приключение Луми',
               subtitle: 'Квесты и новые места на карте',
