@@ -75,11 +75,13 @@ void main() {
     expect(find.byType(LearningScreen), findsOneWidget);
     expect(find.text('Выбери ответ'), findsOneWidget);
     await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 350));
+    // Let the reverse route transition finish before tapping the home screen.
+    await tester.pump(const Duration(milliseconds: 700));
 
     await tester.ensureVisible(gamesButton);
     await tester.tap(gamesButton);
-    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Играй и узнавай'), findsOneWidget);
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 100));
@@ -87,7 +89,8 @@ void main() {
     final adventureButton = find.text('Приключение Луми');
     await tester.ensureVisible(adventureButton);
     await tester.tap(adventureButton);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Тропа приключений'), findsOneWidget);
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 100));
@@ -95,7 +98,8 @@ void main() {
     final progressButton = find.text('Мои звёзды и достижения');
     await tester.ensureVisible(progressButton);
     await tester.tap(progressButton);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.textContaining('Сколько будет'), findsOneWidget);
   });
 
