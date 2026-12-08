@@ -160,16 +160,65 @@ class MladshiyApp extends StatelessWidget {
         theme: _buildTheme(highContrast: false),
         highContrastTheme: _buildTheme(highContrast: true),
         themeMode: ThemeMode.system,
-        builder: (context, child) => DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFF1FAFF), Color(0xFFF6F3FF), Color(0xFFFFF8EE)],
+        builder: (context, child) => Stack(
+          fit: StackFit.expand,
+          children: [
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFEAF8FF),
+                    Color(0xFFF5F1FF),
+                    Color(0xFFFFF5E9),
+                  ],
+                ),
+              ),
             ),
-          ),
-          child: child ?? const SizedBox.shrink(),
+            const Positioned(
+              top: -54,
+              right: -34,
+              child: _AmbientOrb(size: 190, color: Color(0x3379D7D0)),
+            ),
+            const Positioned(
+              top: 250,
+              left: -72,
+              child: _AmbientOrb(size: 150, color: Color(0x22A99AEF)),
+            ),
+            const Positioned(
+              bottom: -82,
+              right: 24,
+              child: _AmbientOrb(size: 210, color: Color(0x22FFB98E)),
+            ),
+            child ?? const SizedBox.shrink(),
+          ],
         ),
         home: const HomeScreen(),
+      );
+}
+
+
+/// Soft decorative light pools add depth without requiring image assets.
+class _AmbientOrb extends StatelessWidget {
+  const _AmbientOrb({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: ExcludeSemantics(
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [color, color.withValues(alpha: 0)],
+              ),
+            ),
+          ),
+        ),
       );
 }
