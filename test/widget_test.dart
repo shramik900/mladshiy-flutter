@@ -118,7 +118,7 @@ void main() {
     await tester.pumpWidget(const MladshiyApp());
     await tester.pump(const Duration(milliseconds: 120));
     expect(find.textContaining('Привет'), findsWidgets);
-    expect(find.text('Выбери занятие'), findsOneWidget);
+    expect(find.text('Исследуй мир Луми'), findsOneWidget);
   });
 
   testWidgets('Lumi world exposes exploration places and animal discovery', (tester) async {
@@ -162,7 +162,7 @@ void main() {
     });
     await tester.pumpWidget(const MladshiyApp());
     await tester.pump(const Duration(milliseconds: 100));
-    final gamesButton = find.text('Игры Луми');
+    final gamesButton = find.text('Все игры');
     await tester.ensureVisible(gamesButton);
     await tester.tap(gamesButton);
     await tester.pump();
