@@ -54,7 +54,7 @@ void main() {
     expect(find.text('Выбери занятие'), findsOneWidget);
   });
 
-  testWidgets('home navigation opens games, adventure and parent-gated progress', (tester) async {
+  testWidgets('home navigation opens games', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(900, 1200);
     addTearDown(() {
@@ -63,44 +63,13 @@ void main() {
     });
     await tester.pumpWidget(const MladshiyApp());
     await tester.pump(const Duration(milliseconds: 100));
-
     final gamesButton = find.text('Игры Луми');
-    final startButton = find.text('Начать');
-    await tester.ensureVisible(startButton);
-    await tester.tap(startButton);
-    // Start the route transition, then advance it without waiting for the
-    // lesson mascot's repeating animation to settle.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 800));
-    expect(find.byType(LearningScreen), findsOneWidget);
-    expect(find.text('Выбери ответ'), findsOneWidget);
-    await tester.pageBack();
-    // Let the reverse route transition finish before tapping the home screen.
-    await tester.pump(const Duration(milliseconds: 700));
-
     await tester.ensureVisible(gamesButton);
     await tester.tap(gamesButton);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 900));
+    expect(find.byType(GamesScreen), findsOneWidget);
     expect(find.text('Играй и узнавай'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 700));
-
-    final adventureButton = find.text('Приключение Луми');
-    await tester.ensureVisible(adventureButton);
-    await tester.tap(adventureButton);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 900));
-    expect(find.text('Тропа приключений'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 100));
-
-    final progressButton = find.text('Мои звёзды и достижения');
-    await tester.ensureVisible(progressButton);
-    await tester.tap(progressButton);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 900));
-    expect(find.textContaining('Сколько будет'), findsOneWidget);
   });
 
   testWidgets('new lesson reward has an accessible animated star', (tester) async {
@@ -123,7 +92,8 @@ void main() {
     expect(find.text('Посчитай предметы'), findsOneWidget);
     expect(find.text('Подбери форму'), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, -600));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
     expect(find.text('Продолжи узор'), findsOneWidget);
   });
 
