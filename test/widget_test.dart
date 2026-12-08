@@ -128,13 +128,13 @@ void main() {
     await tester.pumpWidget(
       testApp(const LumiWorldScreen(ageBand: AgeBand.threeToFour, enable3D: false)),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Большой мир Луми'), findsOneWidget);
     expect(find.text('Куда отправимся?'), findsOneWidget);
 
     // ListView lazily builds the destination chips only when their sliver is visible.
     await tester.drag(find.byType(ListView), const Offset(0, -700));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Лес друзей'), findsOneWidget);
     expect(find.text('Озеро открытий'), findsOneWidget);
     await tester.ensureVisible(find.text('Лес друзей'));
