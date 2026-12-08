@@ -227,7 +227,7 @@ class SoundService {
     try {
       await SystemSound.play(SystemSoundType.click);
     } catch (_) {}
-    await playEffect('sfx/click.wav');
+    await playEffect('sfx/click.mp3');
   }
 
   static Future<void> success() async {
@@ -238,7 +238,7 @@ class SoundService {
     try {
       await SystemSound.play(SystemSoundType.alert);
     } catch (_) {}
-    await playEffect('sfx/success.wav');
+    await playEffect('sfx/success.mp3');
   }
 
   static Future<void> drop() async {
@@ -246,7 +246,7 @@ class SoundService {
     try {
       await HapticFeedback.lightImpact();
     } catch (_) {}
-    await playEffect('sfx/drop.wav');
+    await playEffect('sfx/drop.mp3');
   }
 
   static Future<void> mistake() async {
@@ -254,6 +254,6 @@ class SoundService {
     try {
       await HapticFeedback.lightImpact();
     } catch (_) {}
-    await playEffect('sfx/pluck.wav');
+    await playEffect('sfx/pluck.mp3');
   }
 }
