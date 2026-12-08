@@ -197,7 +197,7 @@ class _AdventureWorldMap extends StatelessWidget {
               modelPath: 'assets/models/bridge-draw.glb',
               enable3D: enable3D,
             )),
-            Positioned(left: 10, bottom: 10, child: _MapBadge(text: '$stars ⭐')),
+            Positioned(left: 10, bottom: 10, child: _MapBadge(stars: stars)),
             const Positioned(right: 12, bottom: 115, child: Icon(Icons.cloud_rounded, size: 46, color: Color(0xAAFFFFFF))),
             const Positioned(left: 90, top: 8, child: Icon(Icons.wb_sunny_rounded, size: 42, color: Color(0xFFFFD56D))),
           ],
@@ -258,14 +258,28 @@ class _WorldStop extends StatelessWidget {
 }
 
 class _MapBadge extends StatelessWidget {
-  const _MapBadge({required this.text});
-  final String text;
+  const _MapBadge({required this.stars});
+  final int stars;
+
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .9), borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x22516F61), blurRadius: 7, offset: Offset(0, 4))]),
-    child: Text(text, style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF315C54))),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .9),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: const [
+            BoxShadow(color: Color(0x22516F61), blurRadius: 7, offset: Offset(0, 4)),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.star_rounded, color: Color(0xFFE7AC2C), size: 22),
+            const SizedBox(width: 5),
+            Text('$stars', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF315C54))),
+          ],
+        ),
+      );
 }
 
 class _MapBubble extends StatelessWidget {
