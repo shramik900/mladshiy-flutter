@@ -241,6 +241,14 @@ class SoundService {
     await playEffect('sfx/success.wav');
   }
 
+  static Future<void> drop() async {
+    if (!await enabled) return;
+    try {
+      await HapticFeedback.lightImpact();
+    } catch (_) {}
+    await playEffect('sfx/drop.wav');
+  }
+
   static Future<void> mistake() async {
     if (!await enabled) return;
     try {
