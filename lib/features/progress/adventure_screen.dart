@@ -177,6 +177,7 @@ class _AdventureWorldMap extends StatelessWidget {
               assetPath: 'assets/images/leaf.webp',
               icon: Icons.park_rounded,
               modelPath: 'assets/models/tree-large.glb',
+              enable3D: enable3D,
             )),
             Positioned(right: 14, top: 25, child: _WorldStop(
               title: 'Замок знаний',
@@ -194,6 +195,7 @@ class _AdventureWorldMap extends StatelessWidget {
               assetPath: 'assets/images/rocket.webp',
               icon: Icons.terrain_rounded,
               modelPath: 'assets/models/bridge-draw.glb',
+              enable3D: enable3D,
             )),
             Positioned(left: 10, bottom: 10, child: _MapBadge(text: '$stars ⭐')),
             const Positioned(right: 12, bottom: 115, child: Icon(Icons.cloud_rounded, size: 46, color: Color(0xAAFFFFFF))),
