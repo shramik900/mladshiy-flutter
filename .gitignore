@@ -6,3 +6,6 @@ build/
 .flutter-plugins-dependencies
 .idea/
 *.iml
+
+# Generated from CC0 WAV source files during build
+assets/sfx/*.mp3
