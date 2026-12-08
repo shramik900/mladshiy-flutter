@@ -8,6 +8,7 @@ import '../progress/adventure_screen.dart';
 import '../games/games_screen.dart';
 import '../../shared/soft_card.dart';
 import '../../shared/mascot.dart';
+import '../../shared/illustration_fallback.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -57,12 +58,12 @@ class _HomeScreenState extends State<HomeScreen> {
               return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 greeting,
                 SizedBox(height: 8),
-                Align(alignment: Alignment.centerRight, child: MladshiyMascot(size: 82)),
+                Align(alignment: Alignment.centerRight, child: LottieIllustration(assetPath: 'assets/animations/lumi_wave.json', width: 82, height: 82, fallback: const MladshiyMascot(size: 82))),
               ]);
             }
             return const Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
               Expanded(child: greeting),
-              MladshiyMascot(size: 112),
+              LottieIllustration(assetPath: 'assets/animations/lumi_wave.json', width: 112, height: 112, fallback: MladshiyMascot(size: 112)),
             ]);
           }),
           const SizedBox(height: 8),
