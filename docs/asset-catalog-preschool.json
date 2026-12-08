@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "project": "mladshiy-flutter",
+  "branch": "feature/asset-catalog-preschool",
+  "checked_at": "2026-12-08",
+  "policy": {
+    "preferred_licenses": [
+      "CC0-1.0",
+      "Lottie Simple License (Free items only)",
+      "Mixkit Free License"
+    ],
+    "require_exact_pack_license": true,
+    "offline_first": true,
+    "do_not_bundle_unclear_rights": true
+  },
+  "existing_assets": [
+    {
+      "path": "assets/models/character-male-a.glb",
+      "source": "https://kenney.nl/assets/mini-characters",
+      "license": "CC0-1.0",
+      "status": "already_in_repo",
+      "sha256": "not_recomputed_in_this_catalog"
+    },
+    {
+      "path": "assets/models/ground-hills.glb",
+      "source": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "status": "already_in_repo"
+    },
+    {
+      "path": "assets/models/tower-base.glb",
+      "source": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "status": "already_in_repo"
+    },
+    {
+      "path": "assets/models/tree-large.glb",
+      "source": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "status": "already_in_repo"
+    },
+    {
+      "path": "assets/models/bridge-draw.glb",
+      "source": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "status": "already_in_repo"
+    },
+    {
+      "path": "assets/models/water-island.glb",
+      "source": "https://kenney.nl/assets/hexagon-kit",
+      "license": "CC0-1.0",
+      "status": "already_in_repo"
+    },
+    {
+      "path": "assets/animations/lumi_sparkles.json",
+      "source": "original project asset",
+      "license": "original",
+      "status": "already_in_repo"
+    },
+    {
+      "path": "assets/sfx/*.wav",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "already_in_repo"
+    },
+    {
+      "path": "assets/fonts/Nunito[wght].ttf",
+      "source": "https://fonts.google.com/specimen/Nunito",
+      "license": "OFL-1.1",
+      "status": "already_in_repo"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "quaternius_universal_base_characters",
+      "priority": "P1",
+      "category": "humanoid_characters",
+      "url": "https://quaternius.com/packs/universalbasecharacters.html",
+      "license": "CC0-1.0",
+      "formats": [
+        "glTF",
+        "FBX",
+        "Blend"
+      ],
+      "status": "candidate_review_pack_license_and_download"
+    },
+    {
+      "id": "quaternius_ultimate_animated_animals",
+      "priority": "P1",
+      "category": "animals",
+      "url": "https://quaternius.com/packs/ultimateanimatedanimals.html",
+      "license": "verify_on_exact_pack_page_and_zip",
+      "formats": [
+        "glTF",
+        "FBX",
+        "OBJ",
+        "Blend"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "quaternius_ultimate_animated_character",
+      "priority": "P1",
+      "category": "animated_characters",
+      "url": "https://quaternius.com/packs/ultimatedanimatedcharacter.html",
+      "license": "CC0-1.0_on_pack_page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "Blend"
+      ],
+      "status": "candidate_check_rig_compatibility"
+    },
+    {
+      "id": "kaykit_character_animations",
+      "priority": "P1",
+      "category": "humanoid_animation",
+      "url": "https://kaylousberg.com/game-assets/character-animations",
+      "license": "CC0-1.0",
+      "formats": [
+        "glTF",
+        "FBX"
+      ],
+      "status": "candidate_retarget_required"
+    },
+    {
+      "id": "kenney_nature_kit",
+      "priority": "P2",
+      "category": "environment",
+      "url": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "formats": [
+        "3D pack"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "kenney_ui_pack",
+      "priority": "P2",
+      "category": "ui_illustration",
+      "url": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "formats": [
+        "2D sprites"
+      ],
+      "status": "candidate_style_review"
+    },
+    {
+      "id": "3dicons",
+      "priority": "P2",
+      "category": "object_illustrations",
+      "url": "https://3dicons.co/",
+      "license": "CC0_for_current_library_verify_each_asset",
+      "formats": [
+        "PNG",
+        "WebP"
+      ],
+      "status": "existing_download_script_and_candidates"
+    },
+    {
+      "id": "poly_haven",
+      "priority": "P2",
+      "category": "materials_hdris_models",
+      "url": "https://polyhaven.com/",
+      "license": "CC0-1.0",
+      "formats": [
+        "varies_by_asset"
+      ],
+      "status": "candidate_optimize_for_mobile"
+    },
+    {
+      "id": "lottiefiles_free",
+      "priority": "P2",
+      "category": "micro_animation",
+      "url": "https://lottiefiles.com/",
+      "license": "Lottie Simple License only on Free marked items",
+      "formats": [
+        "Lottie JSON"
+      ],
+      "status": "candidate_check_individual_card"
+    },
+    {
+      "id": "mixkit_sound_effects",
+      "priority": "P3",
+      "category": "audio",
+      "url": "https://mixkit.co/free-sound-effects/",
+      "license": "Mixkit Free License",
+      "formats": [
+        "audio"
+      ],
+      "status": "candidate_check_terms"
+    },
+    {
+      "id": "pixabay_sound_effects",
+      "priority": "P3",
+      "category": "audio",
+      "url": "https://pixabay.com/sound-effects/",
+      "license": "Pixabay Content License",
+      "formats": [
+        "audio"
+      ],
+      "status": "candidate_check_third_party_rights"
+    },
+    {
+      "id": "freesound_cc0_ccby",
+      "priority": "P3",
+      "category": "audio",
+      "url": "https://freesound.org/",
+      "license": "CC0_or_CC-BY_only",
+      "formats": [
+        "audio"
+      ],
+      "status": "candidate_exclude_CC-BY-NC"
+    }
+  ],
+  "voice": {
+    "default": "flutter_tts with installed Android Russian voice",
+    "offline_neural_tts": "experimental_only_until_apk_size_ram_latency_and_russian_quality_tested"
+  }
+}
