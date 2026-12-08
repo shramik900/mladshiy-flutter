@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../features/home/home_screen.dart';
+import '../shared/session_tracker.dart';
 
 /// Application entry point and the single source of truth for visual styling.
 class MladshiyApp extends StatelessWidget {
@@ -191,7 +192,7 @@ class MladshiyApp extends StatelessWidget {
               right: 24,
               child: _AmbientOrb(size: 210, color: Color(0x22FFB98E)),
             ),
-            child ?? const SizedBox.shrink(),
+            SessionTracker(child: child ?? const SizedBox.shrink()),
           ],
         ),
         home: const HomeScreen(),
