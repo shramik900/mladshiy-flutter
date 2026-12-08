@@ -161,7 +161,12 @@ class SoundService {
     try {
       await _tts.setLanguage(locale);
     } catch (_) {
-      try { await _tts.setLanguage('ru-RU'); } catch (_) {}
+      try {
+        await _tts.setLanguage('ru-RU');
+        await _tts.setSpeechRate(await speechRate);
+        await _tts.setVolume(await volume);
+        _speechConfigured = true;
+      } catch (_) {}
     }
   }
 
