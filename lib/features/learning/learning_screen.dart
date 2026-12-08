@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/mascot.dart';
+import '../../shared/soft_card.dart';
 import '../../shared/sound_service.dart';
 import '../../shared/star_reward.dart';
 import 'data/learning_content.dart';
@@ -195,32 +196,24 @@ class _LearningScreenState extends State<LearningScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Container(
+                Clay3DCard(
                   padding: EdgeInsets.all(isYounger ? 24 : 20),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFE5F8F5), Color(0xFFEEF2FF)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: const Color(0xFFD8E9F1)),
-                    boxShadow: const [
-                      BoxShadow(color: Color(0x1829435B), blurRadius: 0, offset: Offset(0, 5)),
-                      BoxShadow(color: Color(0x1029435B), blurRadius: 16, offset: Offset(0, 8)),
-                    ],
-                  ),
+                  backgroundColor: const Color(0xFFE5F8F5),
+                  accentColor: const Color(0xFF55B8AD),
                   child: Column(
                     children: [
                       Text(item.emoji, style: TextStyle(fontSize: isYounger ? 42 : 34)),
                       const SizedBox(height: 10),
-                      Text(
-                        item.prompt,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              height: 1.3,
-                            ),
+                      GestureDetector(
+                        onLongPress: () => _speak('${item.title}. ${item.prompt}', recordingAsset: '${item.id}.mp3'),
+                        child: Text(
+                          item.prompt,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                height: 1.3,
+                              ),
+                        ),
                       ),
                     ],
                   ),
