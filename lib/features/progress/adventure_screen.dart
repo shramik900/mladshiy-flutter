@@ -96,10 +96,10 @@ class _AdventureScreenState extends State<AdventureScreen> {
           const SizedBox(height: 22),
           _AdventureWorldMap(stars: _stars, enable3D: widget.enable3D),
           const SizedBox(height: 20),
-          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/fa6099-travel/dynamic/400/color.webp', fallbackIcon: Icons.home_rounded, title: 'Домик Луми', subtitle: 'Старт путешествия', unlocked: true),
-          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/200/color.webp', fallbackIcon: Icons.park_rounded, title: 'Лес загадок', subtitle: 'Открывается после 5 звёзд', unlocked: _stars >= 5),
-          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/200/color.webp', fallbackIcon: Icons.castle_rounded, title: 'Замок знаний', subtitle: 'Открывается после 10 звёзд', unlocked: _stars >= 10),
-          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/744cc0-rocket/dynamic/200/color.webp', fallbackIcon: Icons.terrain_rounded, title: 'Радужная долина', subtitle: 'Открывается после 20 звёзд', unlocked: _stars >= 20),
+          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/fa6099-travel/dynamic/400/color.webp', assetPath: 'assets/images/travel.webp', fallbackIcon: Icons.home_rounded, title: 'Домик Луми', subtitle: 'Старт путешествия', unlocked: true),
+          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/400/color.webp', assetPath: 'assets/images/leaf.webp', fallbackIcon: Icons.park_rounded, title: 'Лес загадок', subtitle: 'Открывается после 5 звёзд', unlocked: _stars >= 5),
+          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/400/color.webp', assetPath: 'assets/images/notebook.webp', fallbackIcon: Icons.castle_rounded, title: 'Замок знаний', subtitle: 'Открывается после 10 звёзд', unlocked: _stars >= 10),
+          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/744cc0-rocket/dynamic/400/color.webp', assetPath: 'assets/images/rocket.webp', fallbackIcon: Icons.terrain_rounded, title: 'Радужная долина', subtitle: 'Открывается после 20 звёзд', unlocked: _stars >= 20),
           const SizedBox(height: 10),
           const Text('Задания обновляются каждый день. Общий прогресс и звёзды сохраняются на устройстве.', style: TextStyle(color: Colors.black54)),
         ],
@@ -128,12 +128,12 @@ class _QuestCard extends StatelessWidget {
 }
 
 class _TrailStop extends StatelessWidget {
-  const _TrailStop({required this.imageUrl, required this.fallbackIcon, required this.title, required this.subtitle, required this.unlocked});
-  final String imageUrl, title, subtitle;
+  const _TrailStop({required this.imageUrl, required this.assetPath, required this.fallbackIcon, required this.title, required this.subtitle, required this.unlocked});
+  final String imageUrl, assetPath, title, subtitle;
   final IconData fallbackIcon;
   final bool unlocked;
   @override
-  Widget build(BuildContext context) => Opacity(opacity: unlocked ? 1 : .62, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: SoftCard(accentColor: unlocked ? const Color(0xFF69BDA5) : const Color(0xFFB7C4D4), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), child: ListTile(contentPadding: EdgeInsets.zero, leading: CircleAvatar(radius: 27, backgroundColor: unlocked ? const Color(0xFFDDF5E4) : const Color(0xFFE7EAF0), child: unlocked ? Remote3DArt(url: imageUrl, fallbackIcon: fallbackIcon, size: 48) : const Icon(Icons.lock_rounded, size: 25, color: Color(0xFF607D8B))), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)), subtitle: Text(subtitle), trailing: Icon(unlocked ? Icons.check_circle : Icons.lock_outline, color: unlocked ? Colors.green : Colors.blueGrey)))));
+  Widget build(BuildContext context) => Opacity(opacity: unlocked ? 1 : .62, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: SoftCard(accentColor: unlocked ? const Color(0xFF69BDA5) : const Color(0xFFB7C4D4), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), child: ListTile(contentPadding: EdgeInsets.zero, leading: CircleAvatar(radius: 27, backgroundColor: unlocked ? const Color(0xFFDDF5E4) : const Color(0xFFE7EAF0), child: unlocked ? Remote3DArt(url: imageUrl, assetPath: assetPath, fallbackIcon: fallbackIcon, size: 48) : const Icon(Icons.lock_rounded, size: 25, color: Color(0xFF607D8B))), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)), subtitle: Text(subtitle), trailing: Icon(unlocked ? Icons.check_circle : Icons.lock_outline, color: unlocked ? Colors.green : Colors.blueGrey)))));
 }
 
 
@@ -148,7 +148,7 @@ class _AdventureWorldMap extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(30),
       child: Container(
-        height: 318,
+        height: 356,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -161,23 +161,28 @@ class _AdventureWorldMap extends StatelessWidget {
             const Positioned(left: -35, top: 42, child: _MapIsland(width: 210, height: 118, color: Color(0xFF86CFA8))),
             const Positioned(right: -24, top: 110, child: _MapIsland(width: 190, height: 130, color: Color(0xFF78C49A))),
             const Positioned(left: 64, bottom: -34, child: _MapIsland(width: 245, height: 120, color: Color(0xFF70BE91))),
+            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _AdventurePathPainter()))),
             Positioned(left: 38, right: 38, bottom: -22, child: SizedBox(height: 190, child: Local3DModel(assetPath: 'assets/models/water-island.glb', enabled: enable3D, rotationSpeed: 3, fallback: const _MapIsland(width: 245, height: 120, color: Color(0xFF70BE91))))),
             Positioned(left: 18, top: 28, child: _WorldStop(
               title: 'Домик Луми',
               unlocked: true,
               url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/fa6099-travel/dynamic/400/color.webp',
+              assetPath: 'assets/images/travel.webp',
               icon: Icons.home_rounded,
             )),
             Positioned(left: 128, top: 112, child: _WorldStop(
               title: 'Лес загадок',
               unlocked: stars >= 5,
-              url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/200/color.webp',
+              url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/400/color.webp',
+              assetPath: 'assets/images/leaf.webp',
               icon: Icons.park_rounded,
+              modelPath: 'assets/models/tree-large.glb',
             )),
             Positioned(right: 14, top: 25, child: _WorldStop(
               title: 'Замок знаний',
               unlocked: stars >= 10,
-              url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/200/color.webp',
+              url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/400/color.webp',
+              assetPath: 'assets/images/notebook.webp',
               icon: Icons.castle_rounded,
               modelPath: 'assets/models/tower-base.glb',
               enable3D: enable3D,
@@ -185,8 +190,10 @@ class _AdventureWorldMap extends StatelessWidget {
             Positioned(right: 18, bottom: 18, child: _WorldStop(
               title: 'Долина',
               unlocked: stars >= 20,
-              url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/744cc0-rocket/dynamic/200/color.webp',
+              url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/744cc0-rocket/dynamic/400/color.webp',
+              assetPath: 'assets/images/rocket.webp',
               icon: Icons.terrain_rounded,
+              modelPath: 'assets/models/bridge-draw.glb',
             )),
             Positioned(left: 10, bottom: 10, child: _MapBadge(text: '$stars ⭐')),
             const Positioned(right: 12, bottom: 115, child: Icon(Icons.cloud_rounded, size: 46, color: Color(0xAAFFFFFF))),
@@ -216,8 +223,8 @@ class _MapIsland extends StatelessWidget {
 }
 
 class _WorldStop extends StatelessWidget {
-  const _WorldStop({required this.title, required this.unlocked, required this.url, required this.icon, this.modelPath, this.enable3D = false});
-  final String title, url;
+  const _WorldStop({required this.title, required this.unlocked, required this.url, required this.assetPath, required this.icon, this.modelPath, this.enable3D = false});
+  final String title, url, assetPath;
   final bool unlocked;
   final IconData icon;
   final String? modelPath;
@@ -233,7 +240,7 @@ class _WorldStop extends StatelessWidget {
           if (unlocked && modelPath != null)
             Local3DModel(assetPath: modelPath!, enabled: enable3D, rotationSpeed: 5, fallback: Icon(icon, size: 42, color: const Color(0xFF4C8C77)))
           else if (unlocked)
-            Remote3DArt(url: url, fallbackIcon: icon, size: 78)
+            Remote3DArt(url: url, assetPath: assetPath, fallbackIcon: icon, size: 78)
           else
             const Icon(Icons.lock_rounded, size: 35, color: Color(0xFF607D8B)),
         ]),
@@ -276,4 +283,56 @@ class _MapBubble extends StatelessWidget {
           ],
         ),
       );
+}
+
+
+class _AdventurePathPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width * .16, size.height * .25)
+      ..cubicTo(size.width * .30, size.height * .32, size.width * .30, size.height * .55, size.width * .49, size.height * .58)
+      ..cubicTo(size.width * .70, size.height * .62, size.width * .66, size.height * .30, size.width * .86, size.height * .25);
+
+    final shadow = Paint()
+      ..color = const Color(0x334B8068)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 18
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(path.shift(const Offset(0, 7)), shadow);
+
+    final road = Paint()
+      ..color = const Color(0xFFFFF1C9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 15
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(path, road);
+
+    final center = Paint()
+      ..color = const Color(0xFFFFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final segment = metric.extractPath(distance, (distance + 13).clamp(0, metric.length));
+        canvas.drawPath(segment, center);
+        distance += 25;
+      }
+    }
+
+    final markerPaint = Paint()..color = const Color(0xFFFFD56D);
+    for (final point in <Offset>[
+      Offset(size.width * .16, size.height * .25),
+      Offset(size.width * .49, size.height * .58),
+      Offset(size.width * .86, size.height * .25),
+    ]) {
+      canvas.drawCircle(point, 8, Paint()..color = Colors.white);
+      canvas.drawCircle(point, 5, markerPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AdventurePathPainter oldDelegate) => false;
 }
