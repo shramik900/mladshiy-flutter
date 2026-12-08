@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../features/home/home_screen.dart';
@@ -7,7 +8,6 @@ class MladshiyApp extends StatelessWidget {
   const MladshiyApp({super.key});
 
   static const Color _ink = Color(0xFF29435B);
-  static const Color _canvas = Color(0xFFF4F8FF);
   static const Color _primary = Color(0xFF35AFA5);
   static const Color _secondary = Color(0xFF8271D5);
   static const Color _coral = Color(0xFFFF987F);
