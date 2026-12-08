@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../features/home/home_screen.dart';
 import '../shared/session_tracker.dart';
@@ -163,6 +164,7 @@ class MladshiyApp extends StatelessWidget {
         builder: (context, locale, child) => MaterialApp(
         locale: locale,
         supportedLocales: const [Locale('ru'), Locale('tt'), Locale('en')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         title: 'Младший',
         debugShowCheckedModeBanner: false,
         theme: _buildTheme(highContrast: false),

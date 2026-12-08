@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mladshiy/app/mladshiy_app.dart';
 import 'package:mladshiy/features/games/data/game_rewards.dart';
@@ -20,7 +21,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    AppLanguage.locale.value = const Locale('ru');
+  });
+
+  Widget testApp(Widget home) => MaterialApp(locale: const Locale('en'), supportedLocales: const [Locale('en')], localizationsDelegates: GlobalMaterialLocalizations.delegates, home: home);
 
   test('adaptive difficulty rises after a three-answer streak and falls after two misses', () {
     var state = const AdaptiveDifficultyState(level: 2);
@@ -117,9 +123,7 @@ void main() {
 
   testWidgets('Lumi world exposes exploration places and animal discovery', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: LumiWorldScreen(ageBand: AgeBand.threeToFour, enable3D: false),
-      ),
+      testApp(const LumiWorldScreen(ageBand: AgeBand.threeToFour, enable3D: false)),
     );
     expect(find.text('Большой мир Луми'), findsOneWidget);
     expect(find.text('Куда отправимся?'), findsOneWidget);
@@ -133,9 +137,7 @@ void main() {
 
   testWidgets('animal world opens with a local animal fact', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: AnimalWorldScreen(ageBand: AgeBand.threeToFour),
-      ),
+      testApp(const AnimalWorldScreen(ageBand: AgeBand.threeToFour)),
     );
     expect(find.text('Животные Луми'), findsOneWidget);
     expect(find.text('Альпака'), findsOneWidget);
@@ -174,7 +176,7 @@ void main() {
   });
 
   testWidgets('games hub shows five mini-games', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: GamesScreen(ageBand: '3-4')));
+    await tester.pumpWidget(testApp(const GamesScreen(ageBand: '3-4')));
     await tester.pump();
     expect(find.text('Разложи по домикам'), findsOneWidget);
     expect(find.text('Найди пары'), findsOneWidget);
@@ -187,7 +189,7 @@ void main() {
   });
 
   testWidgets('parent gate blocks settings until math answer is correct', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: ParentsScreen()));
+    await tester.pumpWidget(testApp(const ParentsScreen()));
     expect(find.textContaining('Сколько будет'), findsOneWidget);
     expect(find.text('Возрастная группа'), findsNothing);
     final challenge = tester.widget<Text>(find.textContaining('Сколько будет'));
@@ -209,13 +211,13 @@ void main() {
   });
 
   testWidgets('progress is protected by parent gate', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: ProgressScreen()));
+    await tester.pumpWidget(testApp(const ProgressScreen()));
     expect(find.textContaining('Сколько будет'), findsOneWidget);
     expect(find.text('Награды Луми'), findsNothing);
   });
 
   testWidgets('adventure screen shows daily quests and trail', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: AdventureScreen()));
+    await tester.pumpWidget(testApp(const AdventureScreen()));
     await tester.pumpAndSettle();
     expect(find.text('Задания на сегодня'), findsOneWidget);
     expect(find.text('Тропа приключений'), findsOneWidget);
