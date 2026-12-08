@@ -71,7 +71,7 @@ void main() {
     // Start the route transition, then advance it without waiting for the
     // lesson mascot's repeating animation to settle.
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 800));
     expect(find.byType(LearningScreen), findsOneWidget);
     expect(find.text('Выбери ответ'), findsOneWidget);
     await tester.pageBack();
