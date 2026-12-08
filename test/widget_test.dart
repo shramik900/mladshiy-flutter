@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mladshiy/app/mladshiy_app.dart';
 import 'package:mladshiy/features/games/data/game_rewards.dart';
+import 'package:mladshiy/features/animals/animal_world_screen.dart';
 import 'package:mladshiy/features/games/games_screen.dart';
 import 'package:mladshiy/features/learning/data/learning_content.dart';
 import 'package:mladshiy/features/parents/parents_screen.dart';
@@ -79,6 +80,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
     expect(find.textContaining('Привет'), findsWidgets);
     expect(find.text('Выбери занятие'), findsOneWidget);
+  });
+
+  testWidgets('animal world opens with a local animal fact', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AnimalWorldScreen(ageBand: AgeBand.threeToFour),
+      ),
+    );
+    expect(find.text('Животные Луми'), findsOneWidget);
+    expect(find.text('Альпака'), findsOneWidget);
+    expect(find.text('У альпаки мягкая и пушистая шерсть.'), findsOneWidget);
+    expect(find.text('Послушать Луми'), findsOneWidget);
   });
 
   testWidgets('home navigation opens games', (tester) async {
