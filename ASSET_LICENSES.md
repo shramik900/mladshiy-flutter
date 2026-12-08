@@ -10,6 +10,7 @@
 | 3D-рендеры интерфейса | 3dicons.co | CC0 для текущей библиотеки; часть рендеров загружается по сети, при отсутствии сети используются локальные fallback |
 | Персонаж Луми (векторный fallback) | Flutter CustomPainter, создан для проекта | Оригинальная работа проекта |
 | Material Icons | Flutter SDK | Apache License 2.0 |
+| flutter_3d_controller | pub.dev | MIT; использует локальные GLB-модели через Android WebView |
 | Шрифт Nunito с кириллицей | Google Fonts / googlefonts/nunito | SIL Open Font License 1.1; копия лицензии хранится в assets/fonts/OFL.txt |
 | Системный TTS | Android / установленный голос устройства | Условия поставщика голоса и устройства; предзаписанные голоса не включены |
 
@@ -17,7 +18,7 @@
 
 - [Kenney Mini Characters](https://kenney.nl/assets/mini-characters) — CC0. В проект включена модель character-male-a.glb. Публичное зеркало исходного файла: [shorepine/kenney](https://github.com/shorepine/kenney/tree/main/3d/mini-characters).
 - [Kenney Castle Kit](https://kenney.nl/assets/castle-kit) — CC0. В проект включены холмы, башня, дерево и разводной мост из каталога 3d/castle.
-- [Kenney Hexagon](https://kenney.nl/assets/hexagon) — CC0. В проект включён water-island.glb из каталога 3d/hexagon.
+- [Kenney Hexagon](https://kenney.nl/assets/hexagon-kit) — CC0. В проект включён water-island.glb из каталога 3d/hexagon.
 - Исходные файлы моделей получены из публичного зеркала [shorepine/kenney](https://github.com/shorepine/kenney). Официальные страницы Kenney указаны выше как источник и подтверждение лицензии; сами файлы хранятся локально и не требуют сети во время запуска 3D-просмотра.
 
 ## Источники звуков
@@ -35,4 +36,5 @@
 
 - GLB-модели отображаются пакетом flutter_3d_controller (MIT) и загружаются из локальных assets.
 - Android требует INTERNET permission, android:usesCleartextTraffic="true" и minSdk 21 для встроенного просмотрщика. Скрипт tool/configure_android.sh применяет эти настройки после генерации Android-платформы.
+- Для локального запуска сначала выполнить bash tool/convert_sfx_to_mp3.sh, затем flutter run. После flutter create для Android выполнить bash tool/configure_android.sh.
 - Векторный Flutter fallback остаётся доступен, если 3D-плагин не поддерживается, модель не загрузилась или экран открыт в тестовой среде.
