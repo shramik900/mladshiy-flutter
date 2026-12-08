@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../games/games_screen.dart';
 import '../animals/animal_world_screen.dart';
+import '../games/preschool_playground_screen.dart';
 import '../learning/data/learning_content.dart';
 import '../learning/learning_screen.dart';
 import '../parents/parents_screen.dart';
@@ -215,6 +216,15 @@ class _HomeScreenState extends State<HomeScreen> {
               onLongPress: () => _read('Игры Луми. Пять весёлых мини-игр.'),
             ),
             const SizedBox(height: 10),
+            const SizedBox(height: 10),
+            _HomeAction(
+              title: 'Мастерская игр',
+              subtitle: 'Ферма, слова, музыка, лаборатория и пазлы',
+              icon: Icons.toys_rounded,
+              color: const Color(0xFFEE9B68),
+              onTap: () => _open(const PreschoolPlaygroundScreen()),
+              onLongPress: () => _read('Мастерская игр. Выбирай, что будем исследовать сегодня!'),
+            ),
             const SizedBox(height: 10),
             _HomeAction(
               title: 'Животные Луми',
