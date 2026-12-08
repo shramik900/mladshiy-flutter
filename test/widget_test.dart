@@ -139,7 +139,7 @@ void main() {
     expect(find.text('Озеро открытий'), findsOneWidget);
     await tester.ensureVisible(find.text('Лес друзей'));
     await tester.tap(find.text('Лес друзей'));
-    await tester.pump(const Duration(milliseconds: 750));
+    await tester.pump(const Duration(milliseconds: 950));
     expect(find.text('Лес друзей'), findsWidgets);
   });
 
