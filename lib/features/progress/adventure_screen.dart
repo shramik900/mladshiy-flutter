@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/mascot.dart';
+import '../../shared/remote_3d_art.dart';
 import '../../shared/soft_card.dart';
 
 String _dayStamp([DateTime? value]) {
@@ -90,10 +91,12 @@ class _AdventureScreenState extends State<AdventureScreen> {
           const SizedBox(height: 10),
           ...quests.map((q) => _QuestCard(quest: q)),
           const SizedBox(height: 22),
-          _TrailStop(icon: '🏡', title: 'Домик Луми', subtitle: 'Старт путешествия', unlocked: true),
-          _TrailStop(icon: '🌳', title: 'Лес загадок', subtitle: 'Открывается после 5 звёзд', unlocked: _stars >= 5),
-          _TrailStop(icon: '🏰', title: 'Замок знаний', subtitle: 'Открывается после 10 звёзд', unlocked: _stars >= 10),
-          _TrailStop(icon: '🌈', title: 'Радужная долина', subtitle: 'Открывается после 20 звёзд', unlocked: _stars >= 20),
+          _AdventureWorldMap(stars: _stars),
+          const SizedBox(height: 20),
+          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/fa6099-travel/dynamic/400/color.webp', fallbackIcon: Icons.home_rounded, title: 'Домик Луми', subtitle: 'Старт путешествия', unlocked: true),
+          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/200/color.webp', fallbackIcon: Icons.park_rounded, title: 'Лес загадок', subtitle: 'Открывается после 5 звёзд', unlocked: _stars >= 5),
+          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/200/color.webp', fallbackIcon: Icons.castle_rounded, title: 'Замок знаний', subtitle: 'Открывается после 10 звёзд', unlocked: _stars >= 10),
+          _TrailStop(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/744cc0-rocket/dynamic/200/color.webp', fallbackIcon: Icons.terrain_rounded, title: 'Радужная долина', subtitle: 'Открывается после 20 звёзд', unlocked: _stars >= 20),
           const SizedBox(height: 10),
           const Text('Задания обновляются каждый день. Общий прогресс и звёзды сохраняются на устройстве.', style: TextStyle(color: Colors.black54)),
         ],
@@ -121,13 +124,126 @@ class _QuestCard extends StatelessWidget {
 }
 
 class _TrailStop extends StatelessWidget {
-  const _TrailStop({required this.icon, required this.title, required this.subtitle, required this.unlocked});
-  final String icon, title, subtitle;
+  const _TrailStop({required this.imageUrl, required this.fallbackIcon, required this.title, required this.subtitle, required this.unlocked});
+  final String imageUrl, title, subtitle;
+  final IconData fallbackIcon;
   final bool unlocked;
   @override
   Widget build(BuildContext context) => Opacity(opacity: unlocked ? 1 : .62, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: SoftCard(accentColor: unlocked ? const Color(0xFF69BDA5) : const Color(0xFFB7C4D4), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), child: ListTile(contentPadding: EdgeInsets.zero, leading: CircleAvatar(radius: 27, backgroundColor: unlocked ? const Color(0xFFDDF5E4) : const Color(0xFFE7EAF0), child: Text(unlocked ? icon : '🔒', style: const TextStyle(fontSize: 25))), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)), subtitle: Text(subtitle), trailing: Icon(unlocked ? Icons.check_circle : Icons.lock_outline, color: unlocked ? Colors.green : Colors.blueGrey)))));
 }
 
+
+
+class _AdventureWorldMap extends StatelessWidget {
+  const _AdventureWorldMap({required this.stars});
+  final int stars;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: Container(
+        height: 318,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFBDE9F6), Color(0xFFDDF5E8), Color(0xFF9CD7B8)],
+          ),
+        ),
+        child: Stack(
+          children: [
+            const Positioned(left: -35, top: 42, child: _MapIsland(width: 210, height: 118, color: Color(0xFF86CFA8))),
+            const Positioned(right: -24, top: 110, child: _MapIsland(width: 190, height: 130, color: Color(0xFF78C49A))),
+            const Positioned(left: 64, bottom: -34, child: _MapIsland(width: 245, height: 120, color: Color(0xFF70BE91))),
+            Positioned(left: 18, top: 28, child: _WorldStop(
+              title: 'Домик Луми',
+              unlocked: true,
+              url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/fa6099-travel/dynamic/400/color.webp',
+              icon: Icons.home_rounded,
+            )),
+            Positioned(left: 128, top: 112, child: _WorldStop(
+              title: 'Лес загадок',
+              unlocked: stars >= 5,
+              url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/200/color.webp',
+              icon: Icons.park_rounded,
+            )),
+            Positioned(right: 14, top: 25, child: _WorldStop(
+              title: 'Замок знаний',
+              unlocked: stars >= 10,
+              url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/200/color.webp',
+              icon: Icons.castle_rounded,
+            )),
+            Positioned(right: 18, bottom: 18, child: _WorldStop(
+              title: 'Долина',
+              unlocked: stars >= 20,
+              url: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/744cc0-rocket/dynamic/200/color.webp',
+              icon: Icons.terrain_rounded,
+            )),
+            Positioned(left: 10, bottom: 10, child: _MapBadge(text: '$stars ⭐')),
+            const Positioned(right: 12, bottom: 115, child: Icon(Icons.cloud_rounded, size: 46, color: Color(0xAAFFFFFF))),
+            const Positioned(left: 90, top: 8, child: Icon(Icons.wb_sunny_rounded, size: 42, color: Color(0xFFFFD56D))),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MapIsland extends StatelessWidget {
+  const _MapIsland({required this.width, required this.height, required this.color});
+  final double width, height;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(100),
+      border: Border.all(color: Colors.white.withValues(alpha: .48), width: 4),
+      boxShadow: [BoxShadow(color: const Color(0xFF367D68).withValues(alpha: .22), blurRadius: 0, offset: const Offset(0, 9)), const BoxShadow(color: Color(0x22617E73), blurRadius: 16, offset: Offset(0, 12))],
+    ),
+  );
+}
+
+class _WorldStop extends StatelessWidget {
+  const _WorldStop({required this.title, required this.unlocked, required this.url, required this.icon});
+  final String title, url;
+  final bool unlocked;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: unlocked ? 1 : .58,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(alignment: Alignment.center, children: [
+          Container(width: 84, height: 84, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .55), boxShadow: const [BoxShadow(color: Color(0x22718C7B), blurRadius: 12, offset: Offset(0, 5))])),
+          if (unlocked) Remote3DArt(url: url, fallbackIcon: icon, size: 78)
+          else const Icon(Icons.lock_rounded, size: 35, color: Color(0xFF607D8B)),
+        ]),
+        Container(
+          margin: const EdgeInsets.only(top: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .9), borderRadius: BorderRadius.circular(14), boxShadow: const [BoxShadow(color: Color(0x1D496A5D), blurRadius: 5, offset: Offset(0, 3))]),
+          child: Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF315C54))),
+        ),
+      ],
+    ),
+  );
+}
+
+class _MapBadge extends StatelessWidget {
+  const _MapBadge({required this.text});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .9), borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x22516F61), blurRadius: 7, offset: Offset(0, 4))]),
+    child: Text(text, style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF315C54))),
+  );
+}
 
 class _MapBubble extends StatelessWidget {
   const _MapBubble({required this.size, required this.color});
