@@ -224,7 +224,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             const SizedBox(height: 24),
             Text('Мир Луми', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
             const SizedBox(height: 12),
-            if (!_hideGames) ...[\n            _HomeAction(
+            if (!_hideGames) ...[
+            _HomeAction(
               title: 'Игры Луми',
               subtitle: 'Пять весёлых мини-игр',
               icon: Icons.sports_esports_rounded,
@@ -232,7 +233,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               onTap: () => _open(GamesScreen(ageBand: _ageBand.storageValue)),
               onLongPress: () => _read('Игры Луми. Пять весёлых мини-игр.'),
             ),
-            const SizedBox(height: 10),
             const SizedBox(height: 10),
             _HomeAction(
               title: 'Мастерская игр',
@@ -242,7 +242,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               onTap: () => _open(const PreschoolPlaygroundScreen()),
               onLongPress: () => _read('Мастерская игр. Выбирай, что будем исследовать сегодня!'),
             ),
-            ],\n            const SizedBox(height: 10),
+            ],
+            const SizedBox(height: 10),
             _HomeAction(
               title: 'Животные Луми',
               subtitle: 'Знакомимся с животными и их домами',

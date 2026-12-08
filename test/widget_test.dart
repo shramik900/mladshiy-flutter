@@ -9,6 +9,10 @@ import 'package:mladshiy/features/parents/parents_screen.dart';
 import 'package:mladshiy/features/progress/adventure_screen.dart';
 import 'package:mladshiy/features/progress/progress_screen.dart';
 import 'package:mladshiy/shared/mascot.dart';
+import 'package:mladshiy/shared/adaptive_difficulty.dart';
+import 'package:mladshiy/shared/app_language.dart';
+import 'package:mladshiy/shared/speech_answer_button.dart';
+import 'package:mladshiy/shared/local_3d_model.dart';
 import 'package:mladshiy/shared/star_reward.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +20,34 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('adaptive difficulty rises after a three-answer streak and falls after two misses', () {
+    var state = const AdaptiveDifficultyState(level: 2);
+    state = AdaptiveDifficulty.record(state, correct: true);
+    state = AdaptiveDifficulty.record(state, correct: true);
+    expect(AdaptiveDifficulty.record(state, correct: true).level, 3);
+    state = const AdaptiveDifficultyState(level: 3);
+    state = AdaptiveDifficulty.record(state, correct: false);
+    expect(AdaptiveDifficulty.record(state, correct: false).level, 2);
+  });
+
+  test('spoken answers match choices independent of case and punctuation', () {
+    expect(SpeechAnswerMatcher.matchIndex(['Кошка', 'Собака'], 'КОШКА!'), 0);
+    expect(SpeechAnswerMatcher.matchIndex(['Кошка', 'Собака'], 'это собака'), isNull);
+  });
+
+  test('translations cover the three app languages', () {
+    expect(AppLanguage.translate('Выбери занятие', 'en'), 'Choose an activity');
+    expect(AppLanguage.translate('Выбери занятие', 'tt'), 'Шөгыльне сайла');
+    expect(AppLanguage.translate('Выбери занятие', 'ru'), 'Выбери занятие');
+  });
+
+  test('animated GLB chooses idle rather than an attack clip', () {
+    expect(Local3DModel.chooseAnimation(
+      ['AnimalArmature|Attack_Headbutt', 'AnimalArmature|Idle', 'AnimalArmature|Walk'],
+      'idle',
+    ), 'AnimalArmature|Idle');
+  });
 
   test('age groups contain separate activities', () {
     final younger = activitiesFor(AgeBand.threeToFour);
