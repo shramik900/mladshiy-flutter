@@ -143,7 +143,7 @@ class _SortingGameState extends State<SortingGame> {
     );
   }
   Widget _chip(String e) => Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x18000000), blurRadius: 6)]), child: Text(e, style: const TextStyle(fontSize: 38)));
-  Future<void> _finish() async { await GameRewards.recordWin('sorting'); if (mounted) showDialog(context: context, builder: (_) => _RewardDialog(title: 'Ура! Всё разложено! 🎉', message: 'Ты отлично справился! Получена звёздочка ⭐')); }
+  Future<void> _finish() async { await GameRewards.recordWin('sorting'); if (mounted) showDialog<void>(context: context, builder: (_) => _RewardDialog(title: 'Ура! Всё разложено! 🎉', message: 'Ты отлично справился! Получена звёздочка ⭐')); }
 }
 class _SortItem { const _SortItem(this.emoji, this.category); final String emoji, category; }
 
@@ -153,7 +153,7 @@ class _MatchingGameState extends State<MatchingGame> {
   late final List<String> cards = (List<String>.from(values)..shuffle(Random()));
   final opened = <int>[]; final matched = <int>{};
   void tap(int i) { if (matched.contains(i) || opened.contains(i) || opened.length == 2) return; GameRewards.tapFeedback(); setState(() => opened.add(i)); if (opened.length == 2) { final a = opened[0], b = opened[1]; Future.delayed(const Duration(milliseconds: 650), () { if (!mounted) return; final isPair = cards[a] == cards[b]; if (!isPair) GameRewards.mistakeFeedback(); setState(() { if (isPair) matched.addAll([a,b]); opened.clear(); }); if (matched.length == cards.length) _complete(); }); } }
-  Future<void> _complete() async { await GameRewards.recordWin('pairs'); if (mounted) showDialog(context: context, builder: (_) => _RewardDialog(title: 'Все пары найдены! 🌟', message: 'Отличная память! Получена звёздочка ⭐')); }
+  Future<void> _complete() async { await GameRewards.recordWin('pairs'); if (mounted) showDialog<void>(context: context, builder: (_) => _RewardDialog(title: 'Все пары найдены! 🌟', message: 'Отличная память! Получена звёздочка ⭐')); }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -204,7 +204,7 @@ class _CountingGameState extends State<CountingGame> {
     if (finished) _complete();
     else ScaffoldMessenger.of(context).showSnackBar(const SnackBar(duration: Duration(milliseconds: 550), content: Text('Правильно! Молодец! ⭐')));
   }
-  Future<void> _complete() async { await GameRewards.recordWin('counting'); if (mounted) showDialog(context: context, builder: (_) => _RewardDialog(title: 'Ты всё посчитал! 🎉', message: 'Пять правильных ответов! Твоя звёздочка ⭐')); }
+  Future<void> _complete() async { await GameRewards.recordWin('counting'); if (mounted) showDialog<void>(context: context, builder: (_) => _RewardDialog(title: 'Ты всё посчитал! 🎉', message: 'Пять правильных ответов! Твоя звёздочка ⭐')); }
   @override Widget build(BuildContext context) { final options = widget.ageBand == '5-6' ? [max(1,count-1),count,count+1] : [max(1,count-1),count,count+1]; return Scaffold(appBar: AppBar(title: const Text('Посчитай предметы')), body: Center(child: Padding(padding: const EdgeInsets.all(22), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('Раунд ${min(round+1,5)} из 5  •  Верно: $score', style: const TextStyle(fontWeight: FontWeight.bold)), const SizedBox(height: 20), const Text('Сколько предметов?', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800)), const SizedBox(height: 22), Wrap(alignment: WrapAlignment.center, children: List.generate(count, (i) => const Padding(padding: EdgeInsets.all(5), child: Text('🍎', style: TextStyle(fontSize: 42))))), const SizedBox(height: 28), Row(children: options.toSet().map((n) => Expanded(child: Padding(padding: const EdgeInsets.all(5), child: FilledButton(onPressed: finished ? null : () => _answer(n), child: Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text('$n', style: const TextStyle(fontSize: 25))))))).toList())])))); }
 }
 
@@ -311,7 +311,7 @@ class _ShapeGameState extends State<ShapeGame> {
   Future<void> _complete() async {
     await GameRewards.recordWin('shapes');
     if (mounted) {
-      showDialog(
+      showDialog<void>(
         context: context,
         builder: (_) => const _RewardDialog(
           title: 'Все фигуры на месте! 🎉',
@@ -348,7 +348,7 @@ class _PatternGameState extends State<PatternGame> {
     _PatternRound(['🟦','🟨','🟦'], '🟨', ['🟦','🟨']),
   ];
   void answer(String value) { if (value != rounds[round].answer) { GameRewards.mistakeFeedback(); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Посмотри на узор ещё раз!'))); return; } GameRewards.tapFeedback(); setState(() { round++; }); if (round == rounds.length) _complete(); }
-  Future<void> _complete() async { await GameRewards.recordWin('patterns'); if (mounted) showDialog(context: context, builder: (_) => const _RewardDialog(title: 'Узор собран! 🧩', message: 'Ты заметил закономерность и получил звёздочку! ⭐')); }
+  Future<void> _complete() async { await GameRewards.recordWin('patterns'); if (mounted) showDialog<void>(context: context, builder: (_) => const _RewardDialog(title: 'Узор собран! 🧩', message: 'Ты заметил закономерность и получил звёздочку! ⭐')); }
   @override Widget build(BuildContext context) { final item = rounds[round >= rounds.length ? rounds.length - 1 : round]; return Scaffold(appBar: AppBar(title: const Text('Продолжи узор')), body: Center(child: Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('Задание ${min(round + 1, rounds.length)} из ${rounds.length}', style: const TextStyle(fontWeight: FontWeight.bold)), const SizedBox(height: 24), Wrap(alignment: WrapAlignment.center, spacing: 10, children: [...item.sequence, '❔'].map((e) => Container(width: 54, height: 62, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFEAF1FF), borderRadius: BorderRadius.circular(14)), child: Text(e, style: const TextStyle(fontSize: 30)))).toList()), const SizedBox(height: 30), const Text('Что будет дальше?', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)), const SizedBox(height: 16), Row(children: item.options.map((e) => Expanded(child: Padding(padding: const EdgeInsets.all(5), child: FilledButton(onPressed: () => answer(e), child: Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(e, style: const TextStyle(fontSize: 30))))))).toList())])))); }
 }
 class _PatternRound { const _PatternRound(this.sequence, this.answer, this.options); final List<String> sequence; final String answer; final List<String> options; }
