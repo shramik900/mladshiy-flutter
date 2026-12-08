@@ -38,9 +38,9 @@ class _LearningScreenState extends State<LearningScreen> {
     if (mounted) setState(() => _soundEnabled = prefs.getBool('sound_enabled') ?? true);
   }
 
-  Future<void> _speak(String text) async {
+  Future<void> _speak(String text, {String? recordingAsset}) async {
     if (_soundEnabled) {
-      await SoundService.speak(text);
+      await SoundService.speak(text, recordingAsset: recordingAsset);
     }
   }
 
@@ -129,7 +129,7 @@ class _LearningScreenState extends State<LearningScreen> {
           ),
           IconButton(
             tooltip: 'Послушать задание',
-            onPressed: () => _speak('${item.title}. ${item.prompt}'),
+            onPressed: () => _speak('${item.title}. ${item.prompt}', recordingAsset: '${item.id}.mp3'),
             icon: const Icon(Icons.record_voice_over_rounded),
           ),
         ],
