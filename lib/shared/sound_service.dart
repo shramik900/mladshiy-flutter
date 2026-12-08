@@ -76,8 +76,9 @@ class SoundService {
       await stopSpeech();
       try {
         await _effects.stop();
-        await _voicePlayer.stop();
-      } catch (_) {}
+      } catch (_) {
+        // Effects are optional and may not be initialized yet.
+      }
     }
   }
 
@@ -170,6 +171,8 @@ class SoundService {
     String? recordingAsset,
   }) async {
     if (text.trim().isEmpty || !await enabled || !await readingEnabled) return;
+    // Stop the previous phrase so rapid taps never stack voices on top of each other.
+    await stopSpeech();
     if (recordingAsset != null && recordingAsset.isNotEmpty) {
       try {
         await rootBundle.load('assets/voice/$recordingAsset');
@@ -177,7 +180,7 @@ class SoundService {
         await _voicePlayer.play(AssetSource('voice/$recordingAsset'));
         return;
       } catch (_) {
-        // Missing recording falls through to the installed Russian TTS voice.
+        // Missing or unreadable recording falls through to Russian device TTS.
       }
     }
     await _configureSpeech();
@@ -206,8 +209,14 @@ class SoundService {
   static Future<void> stopSpeech() async {
     try {
       await _tts.stop();
+    } catch (_) {
+      // The platform TTS engine may not be ready.
+    }
+    try {
       await _voicePlayer.stop();
-    } catch (_) {}
+    } catch (_) {
+      // The optional voice player may not have been initialized.
+    }
   }
 
   static Future<void> tap() async {
