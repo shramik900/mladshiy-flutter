@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../games/games_screen.dart';
@@ -8,6 +9,7 @@ import '../parents/parents_screen.dart';
 import '../progress/adventure_screen.dart';
 import '../progress/progress_screen.dart';
 import '../../shared/mascot.dart';
+import '../../shared/remote_3d_art.dart';
 import '../../shared/soft_card.dart';
 import '../../shared/sound_service.dart';
 
@@ -62,11 +64,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final subjects = <_SubjectShortcut>[
-      const _SubjectShortcut('Буквы и звуки', 'Слушаем и повторяем', Icons.record_voice_over_rounded, Color(0xFF55B8AD), 'Речь'),
-      const _SubjectShortcut('Счёт вокруг нас', 'Учимся считать', Icons.calculate_rounded, Color(0xFF7E8DE0), 'Математика'),
-      const _SubjectShortcut('Формы и цвета', 'Ищем и сравниваем', Icons.palette_rounded, Color(0xFFFFA66F), 'Внимание'),
-      const _SubjectShortcut('Умные задачки', 'Думаем и решаем', Icons.extension_rounded, Color(0xFF9A82D8), 'Логика'),
-      const _SubjectShortcut('Мир вокруг', 'Узнаём природу', Icons.eco_rounded, Color(0xFF69B987), 'Окружающий мир'),
+      const _SubjectShortcut('Буквы и звуки', 'Слушаем и повторяем', Icons.record_voice_over_rounded, Color(0xFF55B8AD), 'Речь', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/b81ead-headphone/dynamic/200/color.webp'),
+      const _SubjectShortcut('Счёт вокруг нас', 'Учимся считать', Icons.calculate_rounded, Color(0xFF7E8DE0), 'Математика', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/dd7474-calculator/dynamic/200/color.webp'),
+      const _SubjectShortcut('Формы и цвета', 'Ищем и сравниваем', Icons.palette_rounded, Color(0xFFFFA66F), 'Внимание', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/19312f-picture/dynamic/200/color.webp'),
+      const _SubjectShortcut('Умные задачки', 'Думаем и решаем', Icons.extension_rounded, Color(0xFF9A82D8), 'Логика', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/a68576-puzzle/dynamic/200/color.webp'),
+      const _SubjectShortcut('Мир вокруг', 'Узнаём природу', Icons.eco_rounded, Color(0xFF69B987), 'Окружающий мир', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/200/color.webp'),
     ];
 
     return Scaffold(
@@ -126,7 +128,17 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const MladshiyMascot(size: 106, mood: MascotMood.happy),
+                          SizedBox(
+                            width: 116,
+                            height: 116,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Lottie.asset('assets/animations/lumi_sparkles.json', repeat: true),
+                                const MladshiyMascot(size: 96, mood: MascotMood.happy),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -216,12 +228,13 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _SubjectShortcut {
-  const _SubjectShortcut(this.title, this.subtitle, this.icon, this.color, this.subject);
+  const _SubjectShortcut(this.title, this.subtitle, this.icon, this.color, this.subject, this.imageUrl);
   final String title;
   final String subtitle;
   final IconData icon;
   final Color color;
   final String subject;
+  final String imageUrl;
 }
 
 class _SubjectCard extends StatelessWidget {
@@ -241,15 +254,11 @@ class _SubjectCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Color.lerp(subject.color, Colors.white, .34)!, subject.color]),
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [BoxShadow(color: subject.color.withValues(alpha: .22), blurRadius: 0, offset: const Offset(0, 4))],
-              ),
-              child: Icon(subject.icon, color: Colors.white, size: 30),
+            Remote3DArt(
+              url: subject.imageUrl,
+              size: 82,
+              fallbackIcon: subject.icon,
+              accentColor: subject.color,
             ),
             const SizedBox(height: 12),
             Text(subject.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF29465C), fontSize: 16, fontWeight: FontWeight.w900, height: 1.15)),
