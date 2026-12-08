@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_3d_controller/flutter_3d_controller.dart';
+
+/// Offline GLB viewer with a Flutter fallback for unsupported devices and tests.
+class Local3DModel extends StatefulWidget {
+  const Local3DModel({
+    super.key,
+    required this.assetPath,
+    required this.fallback,
+    this.enabled = true,
+    this.interactive = false,
+    this.autoAnimate = true,
+    this.rotationSpeed = 7,
+  });
+
+  final String assetPath;
+  final Widget fallback;
+  final bool enabled;
+  final bool interactive;
+  final bool autoAnimate;
+  final double rotationSpeed;
+
+  @override
+  State<Local3DModel> createState() => _Local3DModelState();
+}
+
+class _Local3DModelState extends State<Local3DModel> {
+  final Flutter3DController _controller = Flutter3DController();
+  bool _loaded = false;
+  bool _failed = false;
+
+  Future<void> _onLoad(String modelAddress) async {
+    if (widget.autoAnimate) {
+      try {
+        final animations = await _controller.getAvailableAnimations();
+        if (animations.isNotEmpty) {
+          _controller.playAnimation(animationName: animations.first);
+        } else {
+          _controller.startRotation(rotationSpeed: widget.rotationSpeed);
+        }
+      } catch (_) {
+        _controller.startRotation(rotationSpeed: widget.rotationSpeed);
+      }
+    }
+    if (mounted) setState(() => _loaded = true);
+  }
+
+  void _onError(String error) {
+    if (mounted) setState(() => _failed = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled || _failed) return widget.fallback;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          widget.fallback,
+          Flutter3DViewer(
+            src: widget.assetPath,
+            controller: _controller,
+            activeGestureInterceptor: widget.interactive,
+            enableTouch: widget.interactive,
+            progressBarColor: Colors.transparent,
+            onLoad: _onLoad,
+            onError: _onError,
+          ),
+          if (!_loaded)
+            const Center(
+              child: SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
