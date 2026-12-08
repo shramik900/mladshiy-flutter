@@ -63,13 +63,13 @@ class _AdventureScreenState extends State<AdventureScreen> {
                     Row(
                       children: [
                         const Expanded(
-                          child: Text('Путешествие начинается!',
+                          child: Text('Тропа приключений',
                               style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF24445B))),
                         ),
                         const MladshiyMascot(size: 88, mood: MascotMood.happy, animate: false),
                       ],
                     ),
-                    const Text('Выполняй маленькие задания каждый день и открывай новые остановки.',
+                    const Text('Путешествие начинается! Выполняй маленькие задания каждый день и открывай новые остановки.',
                         style: TextStyle(color: Color(0xFF456579), height: 1.35)),
                     const SizedBox(height: 16),
                     ClipRRect(
@@ -90,8 +90,6 @@ class _AdventureScreenState extends State<AdventureScreen> {
           const SizedBox(height: 10),
           ...quests.map((q) => _QuestCard(quest: q)),
           const SizedBox(height: 22),
-          Text('Тропа приключений', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
           _TrailStop(icon: '🏡', title: 'Домик Луми', subtitle: 'Старт путешествия', unlocked: true),
           _TrailStop(icon: '🌳', title: 'Лес загадок', subtitle: 'Открывается после 5 звёзд', unlocked: _stars >= 5),
           _TrailStop(icon: '🏰', title: 'Замок знаний', subtitle: 'Открывается после 10 звёзд', unlocked: _stars >= 10),
