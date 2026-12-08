@@ -183,13 +183,13 @@ void main() {
     expect(find.byKey(const ValueKey<MascotMood>(MascotMood.gentle)), findsOneWidget);
   });
 
-  testWidgets('games hub shows five mini-games', (tester) async {
+  testWidgets('games hub shows five distinct games', (tester) async {
     await tester.pumpWidget(testApp(const GamesScreen(ageBand: '3-4')));
     await tester.pump();
     expect(find.text('Разложи по домикам'), findsOneWidget);
     expect(find.text('Найди пары'), findsOneWidget);
     expect(find.text('Посчитай предметы'), findsOneWidget);
-    expect(find.text('Подбери форму'), findsOneWidget);
+    expect(find.text('Проведи робота'), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, -600));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
