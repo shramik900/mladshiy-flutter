@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,6 +34,13 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
   String _voiceName = '';
   List<Map<String, String>> _voices = [];
   bool _loaded = false;
+  int _todaySeconds = 0;
+  int _todayLessons = 0;
+  int _todayGames = 0;
+  int _todayStars = 0;
+  Timer? _restTimer;
+  int _restSeconds = 20 * 60;
+  bool _restRunning = false;
 
   @override
   void initState() {
@@ -42,6 +51,8 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
     final savedVoice = p.getString('speech_voice_name') ?? '';
+    final now = DateTime.now();
+    final day = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
     if (!mounted) return;
     setState(() {
       _name.text = p.getString('child_name') ?? 'Малыш';
@@ -53,6 +64,10 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
       _volume = p.getDouble('sound_volume') ?? 1;
       _speechRate = p.getDouble('speech_rate') ?? .42;
       _voiceName = savedVoice;
+      _todaySeconds = p.getInt('daily_${day}_seconds') ?? 0;
+      _todayLessons = p.getInt('daily_${day}_lessons') ?? 0;
+      _todayGames = p.getInt('daily_${day}_games') ?? 0;
+      _todayStars = p.getInt('daily_${day}_stars') ?? 0;
       _loaded = true;
     });
     _loadAvailableVoices(savedVoice);
@@ -94,8 +109,71 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
     await SoundService.speak('Привет! Давай учиться и играть вместе.');
   }
 
+  String _formatDuration(int seconds) {
+    final hours = seconds ~/ 3600;
+    final minutes = (seconds % 3600) ~/ 60;
+    return hours > 0 ? '${hours} ч ${minutes} мин' : '${minutes} мин';
+  }
+
+  String get _restTimeLabel {
+    final minutes = (_restSeconds ~/ 60).toString().padLeft(2, '0');
+    final seconds = (_restSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  void _startRestTimer() {
+    if (_restRunning || _restSeconds == 0) return;
+    setState(() => _restRunning = true);
+    _restTimer?.cancel();
+    _restTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_restSeconds <= 1) {
+        timer.cancel();
+        setState(() {
+          _restSeconds = 0;
+          _restRunning = false;
+        });
+        _finishRestTimer();
+      } else {
+        setState(() => _restSeconds--);
+      }
+    });
+  }
+
+  void _pauseRestTimer() {
+    _restTimer?.cancel();
+    setState(() => _restRunning = false);
+  }
+
+  void _resetRestTimer() {
+    _restTimer?.cancel();
+    setState(() {
+      _restRunning = false;
+      _restSeconds = 20 * 60;
+    });
+  }
+
+  Future<void> _finishRestTimer() async {
+    await SoundService.success();
+    await SoundService.speak('Ты отлично потрудился! Пора немного отдохнуть, попить воды и подвигаться.');
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.spa_rounded, color: Color(0xFF55B89D), size: 42),
+        title: const Text('Время отдохнуть'),
+        content: const Text('Ты отлично потрудился! Сделай небольшой перерыв, попей воды и потянись.'),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Хорошо'))],
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    _restTimer?.cancel();
     _name.dispose();
     super.dispose();
   }
@@ -111,6 +189,54 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
         children: [
+          _sectionTitle(context, 'Сегодня в приложении'),
+          const SizedBox(height: 10),
+          SoftCard(
+            accentColor: const Color(0xFF59B9A6),
+            backgroundColor: const Color(0xFFF0FBF8),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: _statValue(Icons.timer_rounded, _formatDuration(_todaySeconds), 'Время в приложении')),
+                    Expanded(child: _statValue(Icons.menu_book_rounded, '$_todayLessons', 'Заданий')),
+                  ],
+                ),
+                const Divider(height: 24),
+                Row(
+                  children: [
+                    Expanded(child: _statValue(Icons.sports_esports_rounded, '$_todayGames', 'Игры')),
+                    Expanded(child: _statValue(Icons.star_rounded, '$_todayStars', 'Звёзды')),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          _sectionTitle(context, 'Мягкий таймер отдыха'),
+          const SizedBox(height: 10),
+          SoftCard(
+            accentColor: const Color(0xFF8A83D8),
+            backgroundColor: const Color(0xFFF4F1FF),
+            child: Column(
+              children: [
+                const Text('Напоминание о небольшом перерыве', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Text(_restTimeLabel, style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: Color(0xFF51468F))),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(child: FilledButton.icon(onPressed: _restRunning ? _pauseRestTimer : _startRestTimer, icon: Icon(_restRunning ? Icons.pause_rounded : Icons.play_arrow_rounded), label: Text(_restRunning ? 'Пауза' : 'Старт'))),
+                    const SizedBox(width: 8),
+                    IconButton.filledTonal(onPressed: _resetRestTimer, tooltip: 'Сбросить таймер', icon: const Icon(Icons.refresh_rounded)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                const Text('По окончании Луми мягко напомнит сделать перерыв.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF6A6688), fontSize: 12)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
           _sectionTitle(context, 'Профиль ребёнка'),
           const SizedBox(height: 12),
           TextField(
@@ -286,6 +412,15 @@ class _ParentsSettingsScreenState extends State<_ParentsSettingsScreen> {
       ),
     );
   }
+
+  Widget _statValue(IconData icon, String value, String label) => Column(
+        children: [
+          Icon(icon, color: const Color(0xFF4EA99B), size: 24),
+          const SizedBox(height: 4),
+          Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+          Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Color(0xFF657D8C))),
+        ],
+      );
 
   Widget _sectionTitle(BuildContext context, String title) => Text(
         title,
