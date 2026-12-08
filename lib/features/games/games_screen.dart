@@ -43,11 +43,11 @@ class _GamesScreenState extends State<GamesScreen> {
     body: ListView(padding: const EdgeInsets.all(18), children: [
       const Row(children: [MladshiyMascot(size: 76), SizedBox(width: 12), Expanded(child: Text('Луми приготовил весёлые игры! Выбирай, во что сыграть.', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)))]),
       const SizedBox(height: 18),
-      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/36f0c6-money-bag/dynamic/200/color.webp', fallbackIcon: Icons.shopping_basket_rounded, title: 'Разложи по домикам', subtitle: 'Перетащи предметы в нужную корзинку', onTap: () => _open(context, const SortingGame(), 'Разложи предметы по правильным домикам.')),
-      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/19312f-picture/dynamic/200/color.webp', fallbackIcon: Icons.extension_rounded, title: 'Найди пары', subtitle: 'Открой одинаковые картинки', onTap: () => _open(context, const MatchingGame(), 'Открывай карточки и находи одинаковые пары.')),
-      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/dd7474-calculator/dynamic/200/color.webp', fallbackIcon: Icons.calculate_rounded, title: 'Посчитай предметы', subtitle: 'Сосчитай и выбери правильное число', onTap: () => _open(context, CountingGame(ageBand: widget.ageBand), 'Посчитай предметы и выбери число.')),
-      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/1c6625-3d/front/400/color.webp', fallbackIcon: Icons.category_rounded, title: 'Подбери форму', subtitle: 'Найди домик для каждой фигуры', onTap: () => _open(context, const ShapeGame(), 'Подбери домик для каждой геометрической фигуры.')),
-      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/a68576-puzzle/dynamic/200/color.webp', fallbackIcon: Icons.extension_rounded, title: 'Продолжи узор', subtitle: 'Выбери, какая картинка будет следующей', onTap: () => _open(context, PatternGame(ageBand: widget.ageBand), 'Посмотри на картинки и продолжи узор.')),
+      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/36f0c6-money-bag/dynamic/400/color.webp', assetPath: 'assets/images/money-bag.webp', fallbackIcon: Icons.shopping_basket_rounded, title: 'Разложи по домикам', subtitle: 'Перетащи предметы в нужную корзинку', onTap: () => _open(context, const SortingGame(), 'Разложи предметы по правильным домикам.')),
+      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/19312f-picture/dynamic/400/color.webp', assetPath: 'assets/images/picture.webp', fallbackIcon: Icons.extension_rounded, title: 'Найди пары', subtitle: 'Открой одинаковые картинки', onTap: () => _open(context, const MatchingGame(), 'Открывай карточки и находи одинаковые пары.')),
+      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/dd7474-calculator/dynamic/400/color.webp', assetPath: 'assets/images/calculator.webp', fallbackIcon: Icons.calculate_rounded, title: 'Посчитай предметы', subtitle: 'Сосчитай и выбери правильное число', onTap: () => _open(context, CountingGame(ageBand: widget.ageBand), 'Посчитай предметы и выбери число.')),
+      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/1c6625-3d/front/400/color.webp', assetPath: 'assets/images/shape.webp', fallbackIcon: Icons.category_rounded, title: 'Подбери форму', subtitle: 'Найди домик для каждой фигуры', onTap: () => _open(context, const ShapeGame(), 'Подбери домик для каждой геометрической фигуры.')),
+      _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/a68576-puzzle/dynamic/400/color.webp', assetPath: 'assets/images/puzzle.webp', fallbackIcon: Icons.extension_rounded, title: 'Продолжи узор', subtitle: 'Выбери, какая картинка будет следующей', onTap: () => _open(context, PatternGame(ageBand: widget.ageBand), 'Посмотри на картинки и продолжи узор.')),
     ]),
   );
   static Future<void> _open(BuildContext context, Widget page, String spokenHint) async {
@@ -58,8 +58,8 @@ class _GamesScreenState extends State<GamesScreen> {
 }
 
 class _GameTile extends StatelessWidget {
-  const _GameTile({required this.imageUrl, required this.fallbackIcon, required this.title, required this.subtitle, required this.onTap});
-  final String imageUrl, title, subtitle; final IconData fallbackIcon; final VoidCallback onTap;
+  const _GameTile({required this.imageUrl, required this.assetPath, required this.fallbackIcon, required this.title, required this.subtitle, required this.onTap});
+  final String imageUrl, assetPath, title, subtitle; final IconData fallbackIcon; final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
@@ -68,7 +68,7 @@ class _GameTile extends StatelessWidget {
           semanticLabel: '$title. $subtitle',
           child: Row(
             children: [
-              Remote3DArt(url: imageUrl, fallbackIcon: fallbackIcon, size: 72, accentColor: const Color(0xFF83BDB4)),
+              Remote3DArt(url: imageUrl, assetPath: assetPath, fallbackIcon: fallbackIcon, size: 72, accentColor: const Color(0xFF83BDB4)),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
