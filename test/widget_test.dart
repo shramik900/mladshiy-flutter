@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mladshiy/app/mladshiy_app.dart';
 import 'package:mladshiy/features/games/data/game_rewards.dart';
 import 'package:mladshiy/features/animals/animal_world_screen.dart';
+import 'package:mladshiy/features/world/lumi_world_screen.dart';
 import 'package:mladshiy/features/games/games_screen.dart';
 import 'package:mladshiy/features/learning/data/learning_content.dart';
 import 'package:mladshiy/features/parents/parents_screen.dart';
@@ -112,6 +113,22 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
     expect(find.textContaining('Привет'), findsWidgets);
     expect(find.text('Выбери занятие'), findsOneWidget);
+  });
+
+  testWidgets('Lumi world exposes exploration places and animal discovery', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: LumiWorldScreen(ageBand: AgeBand.threeToFour, enable3D: false),
+      ),
+    );
+    expect(find.text('Большой мир Луми'), findsOneWidget);
+    expect(find.text('Куда отправимся?'), findsOneWidget);
+    expect(find.text('Лес друзей'), findsOneWidget);
+    expect(find.text('Озеро открытий'), findsOneWidget);
+    await tester.ensureVisible(find.text('Лес друзей'));
+    await tester.tap(find.text('Лес друзей'));
+    await tester.pump(const Duration(milliseconds: 750));
+    expect(find.text('Лес друзей'), findsWidgets);
   });
 
   testWidgets('animal world opens with a local animal fact', (tester) async {

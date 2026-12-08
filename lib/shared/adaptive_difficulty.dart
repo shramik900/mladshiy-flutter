@@ -14,7 +14,7 @@ class AdaptiveDifficulty {
   static AdaptiveDifficultyState record(AdaptiveDifficultyState state, {required bool correct}) {
     if (correct) {
       final streak = state.correctStreak + 1;
-      if (streak >= 3) return AdaptiveDifficultyState(level: (state.level + 1).clamp(minLevel, maxLevel));
+      if (streak >= 3) return AdaptiveDifficultyState(level: (state.level + 1).clamp(minLevel, maxLevel).toInt());
       return AdaptiveDifficultyState(level: state.level.clamp(minLevel, maxLevel), correctStreak: streak);
     }
     final streak = state.wrongStreak + 1;
@@ -28,7 +28,7 @@ class AdaptiveDifficultyService {
 
   static Future<int> levelFor(String activityId) async {
     final prefs = await SharedPreferences.getInstance();
-    return (prefs.getInt(_key(activityId, 'level')) ?? 1).clamp(AdaptiveDifficulty.minLevel, AdaptiveDifficulty.maxLevel);
+    return (prefs.getInt(_key(activityId, 'level')) ?? 1).clamp(AdaptiveDifficulty.minLevel, AdaptiveDifficulty.maxLevel).toInt();
   }
 
   static Future<int> recordAnswer(String activityId, {required bool correct}) async {

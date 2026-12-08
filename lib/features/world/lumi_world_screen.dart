@@ -31,8 +31,8 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
 
   void _move(double dx, double dz, {String? place}) {
     setState(() {
-      _x = (_x + dx).clamp(-.72, .72);
-      _z = (_z + dz).clamp(-.72, .72);
+      _x = (_x + dx).clamp(-.72, .72).toDouble();
+      _z = (_z + dz).clamp(-.72, .72).toDouble();
       _walking = true;
       if (place != null) _place = place;
     });
