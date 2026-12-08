@@ -68,8 +68,9 @@ void main() {
     final startButton = find.text('Начать');
     await tester.ensureVisible(startButton);
     await tester.tap(startButton);
-    // The lesson mascot has a repeating animation, so pump the route transition
-    // for a bounded duration instead of waiting for the whole tree to settle.
+    // Start the route transition, then advance it without waiting for the
+    // lesson mascot's repeating animation to settle.
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(LearningScreen), findsOneWidget);
     expect(find.text('Выбери ответ'), findsOneWidget);
