@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mladshiy-flutter-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality-and-debug-apk:
     runs-on: ubuntu-latest
@@ -21,6 +25,16 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: Show Flutter and Dart versions
         run: |
@@ -63,7 +77,18 @@ jobs:
         run: bash tool/convert_sfx_to_mp3.sh
 
       - name: Build debug APK
-        run: flutter build apk --debug
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "APK build attempt $attempt/3"
+            if flutter build apk --debug; then
+              exit 0
+            fi
+            if [[ "$attempt" -lt 3 ]]; then
+              sleep $((attempt * 25))
+            fi
+          done
+          exit 1
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
