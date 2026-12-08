@@ -55,7 +55,8 @@ void main() {
 
 
   testWidgets('home navigation opens games, adventure and parent-gated progress', (tester) async {
-    await tester.view.setSurfaceSize(const Size(900, 1200));
+    tester.view.physicalSize = const Size(900, 1200);
+    addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(const MladshiyApp());
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -88,7 +89,6 @@ void main() {
     await tester.tap(progressButton);
     await tester.pumpAndSettle();
     expect(find.textContaining('Сколько будет'), findsOneWidget);
-    await tester.view.resetSurfaceSize();
   });
 
   testWidgets('new lesson reward has an accessible animated star', (tester) async {
