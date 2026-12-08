@@ -67,11 +67,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final subjects = <_SubjectShortcut>[
-      const _SubjectShortcut('Буквы и звуки', 'Слушаем и повторяем', Icons.record_voice_over_rounded, Color(0xFF55B8AD), 'Речь', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/b81ead-headphone/dynamic/200/color.webp'),
-      const _SubjectShortcut('Счёт вокруг нас', 'Учимся считать', Icons.calculate_rounded, Color(0xFF7E8DE0), 'Математика', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/dd7474-calculator/dynamic/200/color.webp'),
-      const _SubjectShortcut('Формы и цвета', 'Ищем и сравниваем', Icons.palette_rounded, Color(0xFFFFA66F), 'Внимание', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/19312f-picture/dynamic/200/color.webp'),
-      const _SubjectShortcut('Умные задачки', 'Думаем и решаем', Icons.extension_rounded, Color(0xFF9A82D8), 'Логика', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/a68576-puzzle/dynamic/200/color.webp'),
-      const _SubjectShortcut('Мир вокруг', 'Узнаём природу', Icons.eco_rounded, Color(0xFF69B987), 'Окружающий мир', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/200/color.webp'),
+      const _SubjectShortcut('Буквы и звуки', 'Слушаем и повторяем', Icons.record_voice_over_rounded, Color(0xFF55B8AD), 'Речь', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/b81ead-headphone/dynamic/400/color.webp', 'assets/images/headphone.webp'),
+      const _SubjectShortcut('Счёт вокруг нас', 'Учимся считать', Icons.calculate_rounded, Color(0xFF7E8DE0), 'Математика', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/dd7474-calculator/dynamic/400/color.webp', 'assets/images/calculator.webp'),
+      const _SubjectShortcut('Формы и цвета', 'Ищем и сравниваем', Icons.palette_rounded, Color(0xFFFFA66F), 'Внимание', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/19312f-picture/dynamic/400/color.webp', 'assets/images/picture.webp'),
+      const _SubjectShortcut('Умные задачки', 'Думаем и решаем', Icons.extension_rounded, Color(0xFF9A82D8), 'Логика', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/a68576-puzzle/dynamic/400/color.webp', 'assets/images/puzzle.webp'),
+      const _SubjectShortcut('Мир вокруг', 'Узнаём природу', Icons.eco_rounded, Color(0xFF69B987), 'Окружающий мир', 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/400/color.webp', 'assets/images/leaf.webp'),
     ];
 
     return Scaffold(
@@ -239,13 +239,14 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _SubjectShortcut {
-  const _SubjectShortcut(this.title, this.subtitle, this.icon, this.color, this.subject, this.imageUrl);
+  const _SubjectShortcut(this.title, this.subtitle, this.icon, this.color, this.subject, this.imageUrl, this.imageAsset);
   final String title;
   final String subtitle;
   final IconData icon;
   final Color color;
   final String subject;
   final String imageUrl;
+  final String imageAsset;
 }
 
 class _SubjectCard extends StatelessWidget {
@@ -267,6 +268,7 @@ class _SubjectCard extends StatelessWidget {
           children: [
             Remote3DArt(
               url: subject.imageUrl,
+              assetPath: subject.imageAsset,
               size: 82,
               fallbackIcon: subject.icon,
               accentColor: subject.color,
