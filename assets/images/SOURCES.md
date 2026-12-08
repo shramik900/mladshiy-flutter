@@ -1,20 +1,20 @@
 # Каталог кандидатов на визуальные ресурсы
 
-Этот список — проверенные источники и конкретные кандидаты для следующего этапа. Сами бинарные файлы пока не добавлены в APK или репозиторий: ссылки здесь не означают, что ресурс уже интегрирован.
+Этот список — источники и точные файлы, используемые приложением. Перед тестами и сборкой `tool/download_3d_art.sh` загружает WebP-рендеры в `assets/images/`, проверяет MIME-тип и записывает SHA-256 в `assets/images/SHA256SUMS`. При недоступности сети остаются программные fallback-иллюстрации.
 
 ## 3D-иконки для главного экрана
 
 Источник: [3dicons.co](https://3dicons.co/). Официальная страница указывает CC0 для текущей библиотеки; отдельные рендеры подходят как PNG/WebP-иллюстрации поверх Flutter-карточек. Они не являются 3D-моделями для вращения в сцене.
 
-| Назначение в приложении | Кандидат | Прямой превью-файл |
+| Назначение в приложении | Кандидат / локальный файл | Прямой WebP-файл |
 |---|---|---|
-| Логика и игры | Puzzle | https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/a68576-puzzle/dynamic/200/color.webp |
-| Обучение и занятия | Notebook | https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/200/color.webp |
-| Окружающий мир | Leaf | https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/200/color.webp |
-| Награды | Trophy | открыть в каталоге 3dicons.co и сохранить выбранный вариант |
-| Прогресс | Star / Medal | открыть в каталоге 3dicons.co и сохранить выбранный вариант |
+| Логика и игры (`puzzle.webp`) | Puzzle | https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/a68576-puzzle/dynamic/200/color.webp |
+| Обучение и занятия (`notebook.webp`) | Notebook | https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/200/color.webp |
+| Окружающий мир (`leaf.webp`) | Leaf | https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/200/color.webp |
+| Речь (`headphone.webp`), математика (`calculator.webp`), внимание (`picture.webp`) | Headphone / Calculator / Picture | открыть в каталоге 3dicons.co и сохранить выбранный вариант |
+| Карта (`travel.webp`, `rocket.webp`) | Travel / Rocket | открыть в каталоге 3dicons.co и сохранить выбранный вариант |
 
-Для production брать исходный размер и подходящий ракурс, оптимизировать до WebP/PNG нужной плотности экрана. Не растягивать превью 200 px на большие hero-блоки.
+Для production используются варианты 400 px. `Remote3DArt` сначала читает локальный WebP из `assets/images/`, не требует сети во время запуска и показывает объёмную Flutter-иллюстрацию, если файл отсутствует.
 
 ## 3D-модели для будущей карты-приключения
 
