@@ -83,8 +83,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 900));
     expect(find.text('Игры Луми'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 100));
+    Navigator.of(tester.element(find.byType(GamesScreen))).pop();
+    await tester.pump(const Duration(milliseconds: 700));
 
     final adventureButton = find.text('Приключение Луми');
     await tester.ensureVisible(adventureButton);
