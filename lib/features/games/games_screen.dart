@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/mascot.dart';
 import '../../shared/remote_3d_art.dart';
 import '../../shared/sound_service.dart';
+import '../../shared/app_language.dart';
 import '../../shared/soft_card.dart';
 import '../../shared/star_reward.dart';
 import 'data/game_rewards.dart';
@@ -37,11 +38,11 @@ class _GamesScreenState extends State<GamesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Играй и узнавай'),
-      actions: [IconButton(tooltip: _soundEnabled ? 'Выключить звук' : 'Включить звук', onPressed: _toggleSound, icon: Icon(_soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded))],
+      title: Text(context.tr('Играй и узнавай')),
+      actions: [IconButton(tooltip: context.tr(_soundEnabled ? 'Выключить звук' : 'Включить звук'), onPressed: _toggleSound, icon: Icon(_soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded))],
     ),
     body: ListView(padding: const EdgeInsets.all(18), children: [
-      const Row(children: [MladshiyMascot(size: 76), SizedBox(width: 12), Expanded(child: Text('Луми приготовил весёлые игры! Выбирай, во что сыграть.', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)))]),
+      const Row(children: [MladshiyMascot(size: 76), SizedBox(width: 12), Expanded(child: Text(context.tr('Луми приготовил весёлые игры! Выбирай, во что сыграть.'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)))]),
       const SizedBox(height: 18),
       _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/36f0c6-money-bag/dynamic/400/color.webp', assetPath: 'assets/images/money-bag.webp', fallbackIcon: Icons.shopping_basket_rounded, title: 'Разложи по домикам', subtitle: 'Перетащи предметы в нужную корзинку', onTap: () => _open(context, const SortingGame(), 'Разложи предметы по правильным домикам.')),
       _GameTile(imageUrl: 'https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/19312f-picture/dynamic/400/color.webp', assetPath: 'assets/images/picture.webp', fallbackIcon: Icons.extension_rounded, title: 'Найди пары', subtitle: 'Открой одинаковые картинки', onTap: () => _open(context, const MatchingGame(), 'Открывай карточки и находи одинаковые пары.')),

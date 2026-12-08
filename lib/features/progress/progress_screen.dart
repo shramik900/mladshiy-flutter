@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/parent_gate.dart';
 import '../../shared/soft_card.dart';
+import '../../shared/app_language.dart';
 import '../learning/data/learning_content.dart';
 
 class ProgressScreen extends StatelessWidget {
@@ -48,11 +49,11 @@ class _ProgressContentState extends State<_ProgressContent> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Мои достижения')),
+        appBar: AppBar(title: Text(context.tr('Мои достижения'))),
         body: ListView(padding: const EdgeInsets.all(20), children: [
           SoftCard(accentColor: const Color(0xFFE6B84D), child: Padding(padding: const EdgeInsets.all(24), child: Column(children: [const Text('⭐', style: TextStyle(fontSize: 48)), Text('$_stars звёзд', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)), const Text('Каждая новая задача — маленькая победа!')]))),
           const SizedBox(height: 18),
-          Text('Занятия по направлениям', style: Theme.of(context).textTheme.titleLarge),
+          Text(context.tr('Занятия по направлениям'), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           ...['Речь', 'Математика', 'Внимание', 'Логика', 'Окружающий мир'].map((s) => ListTile(leading: const Icon(Icons.auto_awesome_rounded), title: Text(s), trailing: Text('${_counts[s] ?? 0} / 3'))),
           const SizedBox(height: 18),

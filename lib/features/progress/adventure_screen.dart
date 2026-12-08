@@ -5,6 +5,7 @@ import '../../shared/mascot.dart';
 import '../../shared/local_3d_model.dart';
 import '../../shared/remote_3d_art.dart';
 import '../../shared/soft_card.dart';
+import '../../shared/app_language.dart';
 
 String _dayStamp([DateTime? value]) {
   final d = value ?? DateTime.now();
@@ -43,13 +44,13 @@ class _AdventureScreenState extends State<AdventureScreen> {
   @override
   Widget build(BuildContext context) {
     final quests = [
-      _Quest(Icons.menu_book_rounded, 'Позанимайся один раз', _lessons, 1, 'Реши любое учебное задание'),
-      _Quest(Icons.sports_esports_rounded, 'Сыграй в одну игру', _games, 1, 'Выбери любую игру Луми'),
-      _Quest(Icons.star_rounded, 'Заработай две звёздочки', _dailyStars, 2, 'Звёзды можно получить за занятия и игры'),
+      _Quest(Icons.menu_book_rounded, context.tr('Позанимайся один раз'), _lessons, 1, 'Реши любое учебное задание'),
+      _Quest(Icons.sports_esports_rounded, context.tr('Сыграй в одну игру'), _games, 1, 'Выбери любую игру Луми'),
+      _Quest(Icons.star_rounded, context.tr('Заработай две звёздочки'), _dailyStars, 2, 'Звёзды можно получить за занятия и игры'),
     ];
     final done = quests.where((q) => q.progress >= q.goal).length;
     return Scaffold(
-      appBar: AppBar(title: const Text('Приключение Луми')),
+      appBar: AppBar(title: Text(context.tr('Приключение Луми'))),
       body: !_loaded ? const Center(child: CircularProgressIndicator()) : ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -67,7 +68,7 @@ class _AdventureScreenState extends State<AdventureScreen> {
                     Row(
                       children: [
                         const Expanded(
-                          child: Text('Тропа приключений',
+                          child: Text(context.tr('Тропа приключений'),
                               style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF24445B))),
                         ),
                         const MladshiyMascot(size: 88, mood: MascotMood.happy, animate: false),
@@ -90,7 +91,7 @@ class _AdventureScreenState extends State<AdventureScreen> {
             ),
           ),
           const SizedBox(height: 22),
-          Text('Задания на сегодня', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text(context.tr('Задания на сегодня'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           ...quests.map((q) => _QuestCard(quest: q)),
           const SizedBox(height: 22),
