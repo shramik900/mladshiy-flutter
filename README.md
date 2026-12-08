@@ -73,3 +73,13 @@ The parent section and progress/statistics screen use a simple arithmetic gate t
 - The parent settings and progress screens are protected by a randomly generated arithmetic question. This is a casual child barrier, not secure authentication.
 - Progress, game rewards, age selection, sound preference and daily time recommendation are stored locally with SharedPreferences.
 - CI checks formatting, runs static analysis and tests, then builds and uploads a debug APK.
+
+
+### Версия 0.12.0 — расширение дошкольной программы
+
+- Библиотека расширена до 50 коротких заданий: по 25 для возраста 3–4 и 5–6 лет.
+- В каждой возрастной группе пять направлений: речь, математика, внимание, логика и окружающий мир; по пять заданий на направление.
+- Добавлены упражнения на рифмы и слоги, вычитание и числовые последовательности, наблюдательность, классификацию, растения, животных и круговорот воды.
+- Добавлен международный обзор дошкольных образовательных проектов и открытых ресурсов: `docs/GLOBAL_PRESCHOOL_RESEARCH.md`.
+- Добавлен тест баланса учебного контента по возрасту и направлению.
+- Используются только собственные задания и ассеты с проверяемыми лицензиями; закрытые сообщения, детские фото и чужие голоса не импортируются.
