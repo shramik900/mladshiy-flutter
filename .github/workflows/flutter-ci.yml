@@ -30,6 +30,9 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Download CC0 3D illustrations
+        run: bash tool/download_3d_art.sh
+
       - name: Apply Dart formatting
         run: dart format .
 
