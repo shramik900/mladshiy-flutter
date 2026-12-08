@@ -90,7 +90,7 @@ class SoundService {
       final rawVoices = await _tts.getVoices;
       if (rawVoices is! List) return [];
       return rawVoices
-          .whereType<Map>()
+          .whereType<Map<dynamic, dynamic>>()
           .map((voice) => voice.map((key, value) => MapEntry('$key', '$value')))
           .where((voice) => (voice['locale'] ?? '').toLowerCase().startsWith('ru'))
           .toList();
