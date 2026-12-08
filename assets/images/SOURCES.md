@@ -12,7 +12,8 @@
 | Обучение и занятия (`notebook.webp`) | Notebook | https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/628100-notebook/dynamic/200/color.webp |
 | Окружающий мир (`leaf.webp`) | Leaf | https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/2c84d9-leaf/dynamic/200/color.webp |
 | Речь (`headphone.webp`), математика (`calculator.webp`), внимание (`picture.webp`) | Headphone / Calculator / Picture | открыть в каталоге 3dicons.co и сохранить выбранный вариант |
-| Карта (`travel.webp`, `rocket.webp`) | Travel / Rocket | открыть в каталоге 3dicons.co и сохранить выбранный вариант |
+| Карта (`travel.webp`, `rocket.webp`) | Travel / Rocket |
+| Игры (`money-bag.webp`, `shape.webp`) | Money Bag / 3D Shape | открыть в каталоге 3dicons.co и сохранить выбранный вариант |
 
 Для production используются варианты 400 px. `Remote3DArt` сначала читает локальный WebP из `assets/images/`, не требует сети во время запуска и показывает объёмную Flutter-иллюстрацию, если файл отсутствует.
 
