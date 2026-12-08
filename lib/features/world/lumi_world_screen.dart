@@ -27,7 +27,29 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
   double _z = .15;
   bool _walking = false;
   bool _sceneFailed = false;
+  Timer? _sceneLoadTimeout;
   String _place = 'Домик Луми';
+
+  @override
+  void initState() {
+    super.initState();
+    _startSceneTimeout();
+  }
+
+  void _startSceneTimeout() {
+    _sceneLoadTimeout?.cancel();
+    if (!widget.enable3D) return;
+    _sceneLoadTimeout = Timer(const Duration(seconds: 12), () {
+      if (!mounted || _sceneFailed) return;
+      setState(() => _sceneFailed = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sceneLoadTimeout?.cancel();
+    super.dispose();
+  }
 
   void _move(double dx, double dz, {String? place}) {
     setState(() {
@@ -120,12 +142,14 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
                       enableTouch: true,
                       progressBarColor: Colors.transparent,
                       onLoad: (_) {
+                        _sceneLoadTimeout?.cancel();
                         try {
                           _worldController.setCameraOrbit(18, 68, 125);
                           _worldController.setCameraTarget(_x * .35, .1, _z * .35);
                         } catch (_) {}
                       },
                       onError: (_) {
+                        _sceneLoadTimeout?.cancel();
                         if (mounted) setState(() => _sceneFailed = true);
                       },
                     )

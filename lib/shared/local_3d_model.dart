@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 
@@ -43,11 +45,37 @@ class _Local3DModelState extends State<Local3DModel> {
   final Flutter3DController _controller = Flutter3DController();
   bool _loaded = false;
   bool _failed = false;
+  Timer? _loadTimeout;
 
+  @override
+  void initState() {
+    super.initState();
+    _startLoadTimeout();
+  }
+
+  void _startLoadTimeout() {
+    _loadTimeout?.cancel();
+    if (!widget.enabled) return;
+    _loadTimeout = Timer(const Duration(seconds: 12), () {
+      if (!mounted || _loaded || _failed) return;
+      setState(() => _failed = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _loadTimeout?.cancel();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(covariant Local3DModel oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.assetPath != widget.assetPath || oldWidget.enabled != widget.enabled) {
+      _loaded = false;
+      _failed = false;
+      _startLoadTimeout();
+    }
     if (_loaded && widget.autoAnimate && oldWidget.animationName != widget.animationName) _playPreferredAnimation();
   }
 
@@ -60,6 +88,8 @@ class _Local3DModelState extends State<Local3DModel> {
   }
 
   Future<void> _onLoad(String modelAddress) async {
+    if (_failed) return;
+    _loadTimeout?.cancel();
     if (widget.autoAnimate) {
       try {
         final animations = await _controller.getAvailableAnimations();
@@ -72,6 +102,7 @@ class _Local3DModelState extends State<Local3DModel> {
   }
 
   void _onError(String error) {
+    _loadTimeout?.cancel();
     if (mounted) setState(() => _failed = true);
   }
 
