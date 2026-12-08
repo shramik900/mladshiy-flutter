@@ -9,12 +9,15 @@ import '../parents/parents_screen.dart';
 import '../progress/adventure_screen.dart';
 import '../progress/progress_screen.dart';
 import '../../shared/mascot.dart';
+import '../../shared/local_3d_model.dart';
 import '../../shared/remote_3d_art.dart';
 import '../../shared/soft_card.dart';
 import '../../shared/sound_service.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.enable3D = false});
+
+  final bool enable3D;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -134,8 +137,16 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
+                                if (widget.enable3D)
+                                  Local3DModel(
+                                    assetPath: 'assets/models/character-male-a.glb',
+                                    enabled: widget.enable3D,
+                                    rotationSpeed: 5,
+                                    fallback: const MladshiyMascot(size: 96, mood: MascotMood.happy),
+                                  )
+                                else
+                                  const MladshiyMascot(size: 96, mood: MascotMood.happy),
                                 Lottie.asset('assets/animations/lumi_sparkles.json', repeat: true),
-                                const MladshiyMascot(size: 96, mood: MascotMood.happy),
                               ],
                             ),
                           ),
@@ -208,7 +219,7 @@ class _HomeScreenState extends State<HomeScreen> {
               subtitle: 'Квесты и новые места на карте',
               icon: Icons.map_rounded,
               color: const Color(0xFF54B89D),
-              onTap: () => _open(const AdventureScreen()),
+              onTap: () => _open(AdventureScreen(enable3D: widget.enable3D)),
               onLongPress: () => _read('Приключение Луми. Выполняй квесты и открывай новые места.'),
             ),
             const SizedBox(height: 10),
