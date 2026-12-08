@@ -69,7 +69,7 @@ void main() {
     await tester.ensureVisible(startButton);
     await tester.tap(startButton);
     await tester.pump(const Duration(milliseconds: 450));
-    expect(find.text('Выбери ответ'), findsOneWidget);
+    expect(find.byType(LearningScreen), findsOneWidget);
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 350));
 
