@@ -18,7 +18,7 @@ class Local3DModel extends StatefulWidget {
   final bool enabled;
   final bool interactive;
   final bool autoAnimate;
-  final double rotationSpeed;
+  final int rotationSpeed;
 
   @override
   State<Local3DModel> createState() => _Local3DModelState();
