@@ -29,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   AgeBand _ageBand = AgeBand.threeToFour;
   String _childName = 'Малыш';
   int _stars = 0;
+  bool _hideGames = false;
   late final AnimationController _heroMotion;
 
   @override
@@ -52,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _ageBand = AgeBandLabel.fromStorage(preferences.getString('age_band'));
         _childName = preferences.getString('child_name') ?? 'Малыш';
         _stars = preferences.getInt('stars') ?? 0;
+        _hideGames = preferences.getBool('hide_games') ?? false;
       });
     } catch (_) {
       // Keep the home screen usable if local preferences are unavailable.
@@ -222,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             const SizedBox(height: 24),
             Text('Мир Луми', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
             const SizedBox(height: 12),
-            _HomeAction(
+            if (!_hideGames) ...[\n            _HomeAction(
               title: 'Игры Луми',
               subtitle: 'Пять весёлых мини-игр',
               icon: Icons.sports_esports_rounded,
@@ -240,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               onTap: () => _open(const PreschoolPlaygroundScreen()),
               onLongPress: () => _read('Мастерская игр. Выбирай, что будем исследовать сегодня!'),
             ),
-            const SizedBox(height: 10),
+            ],\n            const SizedBox(height: 10),
             _HomeAction(
               title: 'Животные Луми',
               subtitle: 'Знакомимся с животными и их домами',
