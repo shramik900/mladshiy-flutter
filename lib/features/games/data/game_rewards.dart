@@ -19,5 +19,6 @@ class GameRewards {
   }
 
   static Future<void> tapFeedback() => SoundService.tap();
+  static Future<void> dropFeedback() => SoundService.drop();
   static Future<void> mistakeFeedback() => SoundService.mistake();
 }
