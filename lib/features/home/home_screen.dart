@@ -9,6 +9,7 @@ import '../games/games_screen.dart';
 import '../../shared/soft_card.dart';
 import '../../shared/mascot.dart';
 import '../../shared/illustration_fallback.dart';
+import '../../shared/sound_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -31,6 +32,12 @@ class _HomeScreenState extends State<HomeScreen> {
       _stars = p.getInt('stars') ?? 0;
     });
   }
+  String get _timeGreeting {
+    final hour = DateTime.now().hour;
+    if (hour < 11) return 'Доброе утро';
+    if (hour < 18) return 'Добрый день';
+    return 'Добрый вечер';
+  }
   Future<void> _open(Widget page) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     await _load();
@@ -38,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
-      Row(children: [const MladshiyMascot(size: 58), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Привет, $_childName!', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)), Text(_ageBand.label, style: Theme.of(context).textTheme.bodyMedium)])), IconButton(onPressed: () => _open(const ParentsScreen()), icon: const Icon(Icons.settings_rounded))]),
+      Row(children: [const MladshiyMascot(size: 58), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$_timeGreeting, $_childName!', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)), Text(_ageBand.label, style: Theme.of(context).textTheme.bodyMedium)])), IconButton(onPressed: () => _open(const ParentsScreen()), icon: const Icon(Icons.settings_rounded))]),
       const SizedBox(height: 22),
       Container(
         padding: const EdgeInsets.fromLTRB(18, 16, 16, 18),
