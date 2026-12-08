@@ -67,7 +67,7 @@ class _AdventureScreenState extends State<AdventureScreen> {
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(context.tr('Тропа приключений'),
                               style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF24445B))),
                         ),

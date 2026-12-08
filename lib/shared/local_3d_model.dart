@@ -63,7 +63,7 @@ class _Local3DModelState extends State<Local3DModel> {
     if (widget.autoAnimate) {
       try {
         final animations = await _controller.getAvailableAnimations();
-        final selected = chooseAnimation(animations, widget.animationName);
+        final selected = Local3DModel.chooseAnimation(animations, widget.animationName);
         if (selected != null) { _controller.playAnimation(animationName: selected); }
         else { _controller.startRotation(rotationSpeed: widget.rotationSpeed); }
       } catch (_) { _controller.startRotation(rotationSpeed: widget.rotationSpeed); }
