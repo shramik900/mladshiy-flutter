@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 
-/// Offline GLB viewer with a Flutter fallback for unsupported devices and tests.
+/// Offline GLB viewer. Keep the illustrated fallback visible until the model
+/// has actually loaded; never expose the viewer's indefinite loading spinner.
 class Local3DModel extends StatefulWidget {
   const Local3DModel({
     super.key,
@@ -26,19 +27,26 @@ class Local3DModel extends StatefulWidget {
 
   @override
   State<Local3DModel> createState() => _Local3DModelState();
+
   static String? chooseAnimation(List<String> available, String? preferred) {
     if (available.isEmpty) return null;
     if (preferred != null && preferred.isNotEmpty) {
       for (final name in available) {
-        if (name.toLowerCase() == preferred.toLowerCase() || name.toLowerCase().endsWith('|'+preferred.toLowerCase())) return name;
+        final normalized = name.toLowerCase();
+        final target = preferred.toLowerCase();
+        if (normalized == target || normalized.endsWith('|$target')) {
+          return name;
+        }
       }
-      for (final name in available) { if (name.toLowerCase().contains(preferred.toLowerCase())) return name; }
+      for (final name in available) {
+        if (name.toLowerCase().contains(preferred.toLowerCase())) return name;
+      }
     }
-    for (final name in available) { if (name.toLowerCase().contains('idle')) return name; }
+    for (final name in available) {
+      if (name.toLowerCase().contains('idle')) return name;
+    }
     return available.first;
   }
-
-
 }
 
 class _Local3DModelState extends State<Local3DModel> {
@@ -71,34 +79,37 @@ class _Local3DModelState extends State<Local3DModel> {
   @override
   void didUpdateWidget(covariant Local3DModel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.assetPath != widget.assetPath || oldWidget.enabled != widget.enabled) {
+    if (oldWidget.assetPath != widget.assetPath ||
+        oldWidget.enabled != widget.enabled) {
       _loaded = false;
       _failed = false;
       _startLoadTimeout();
     }
-    if (_loaded && widget.autoAnimate && oldWidget.animationName != widget.animationName) _playPreferredAnimation();
+    if (_loaded &&
+        widget.autoAnimate &&
+        oldWidget.animationName != widget.animationName) {
+      unawaited(_playPreferredAnimation());
+    }
   }
 
   Future<void> _playPreferredAnimation() async {
     try {
       final animations = await _controller.getAvailableAnimations();
-      final selected = Local3DModel.chooseAnimation(animations, widget.animationName);
-      if (selected != null) _controller.playAnimation(animationName: selected);
-    } catch (_) {}
+      final selected =
+          Local3DModel.chooseAnimation(animations, widget.animationName);
+      if (selected != null) {
+        _controller.playAnimation(animationName: selected);
+      }
+    } catch (_) {
+      // A static model is preferable to an artificial continuous spin.
+    }
   }
 
-  Future<void> _onLoad(String modelAddress) async {
-    if (_failed) return;
+  void _onLoad(String modelAddress) {
     _loadTimeout?.cancel();
-    if (widget.autoAnimate) {
-      try {
-        final animations = await _controller.getAvailableAnimations();
-        final selected = Local3DModel.chooseAnimation(animations, widget.animationName);
-        if (selected != null) { _controller.playAnimation(animationName: selected); }
-        else { _controller.startRotation(rotationSpeed: widget.rotationSpeed); }
-      } catch (_) { _controller.startRotation(rotationSpeed: widget.rotationSpeed); }
-    }
-    if (mounted) setState(() => _loaded = true);
+    if (!mounted) return;
+    setState(() => _loaded = true);
+    if (widget.autoAnimate) unawaited(_playPreferredAnimation());
   }
 
   void _onError(String error) {
@@ -116,23 +127,21 @@ class _Local3DModelState extends State<Local3DModel> {
         fit: StackFit.expand,
         children: [
           widget.fallback,
-          Flutter3DViewer(
-            src: widget.assetPath,
-            controller: _controller,
-            activeGestureInterceptor: widget.interactive,
-            enableTouch: widget.interactive,
-            progressBarColor: Colors.transparent,
-            onLoad: _onLoad,
-            onError: _onError,
-          ),
-          if (!_loaded)
-            const Center(
-              child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
+          IgnorePointer(
+            ignoring: !_loaded || !widget.interactive,
+            child: Opacity(
+              opacity: _loaded ? 1 : 0,
+              child: Flutter3DViewer(
+                src: widget.assetPath,
+                controller: _controller,
+                activeGestureInterceptor: widget.interactive,
+                enableTouch: widget.interactive,
+                progressBarColor: Colors.transparent,
+                onLoad: _onLoad,
+                onError: _onError,
               ),
             ),
+          ),
         ],
       ),
     );

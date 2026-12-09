@@ -26,8 +26,10 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
   double _x = -.35;
   double _z = .15;
   bool _walking = false;
+  bool _sceneLoaded = false;
   bool _sceneFailed = false;
   Timer? _sceneLoadTimeout;
+  Timer? _movementTimer;
   String _place = 'Домик Луми';
 
   @override
@@ -40,7 +42,7 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
     _sceneLoadTimeout?.cancel();
     if (!widget.enable3D) return;
     _sceneLoadTimeout = Timer(const Duration(seconds: 12), () {
-      if (!mounted || _sceneFailed) return;
+      if (!mounted || _sceneLoaded || _sceneFailed) return;
       setState(() => _sceneFailed = true);
     });
   }
@@ -48,6 +50,7 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
   @override
   void dispose() {
     _sceneLoadTimeout?.cancel();
+    _movementTimer?.cancel();
     super.dispose();
   }
 
@@ -64,10 +67,7 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
     } catch (_) {}
     SoundService.tap();
     unawaited(SoundService.speak(_place));
-    Future<void>.delayed(const Duration(milliseconds: 850), () {
-      if (!mounted) return;
-      setState(() => _walking = false);
-    });
+    _stopMovementAfter(const Duration(milliseconds: 850));
   }
 
   void _goTo(double x, double z, String place) {
@@ -82,10 +82,28 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
       _worldController.setCameraOrbit(18 + x * 18, 68 + z * 8, 125);
     } catch (_) {}
     unawaited(SoundService.speak(place));
-    Future<void>.delayed(const Duration(milliseconds: 900), () {
-      if (!mounted) return;
-      setState(() => _walking = false);
+    _stopMovementAfter(const Duration(milliseconds: 900));
+  }
+
+  void _stopMovementAfter(Duration duration) {
+    _movementTimer?.cancel();
+    _movementTimer = Timer(duration, () {
+      if (mounted) setState(() => _walking = false);
     });
+  }
+
+  void _onSceneLoaded(String address) {
+    _sceneLoadTimeout?.cancel();
+    if (mounted) setState(() => _sceneLoaded = true);
+    try {
+      _worldController.setCameraOrbit(18, 68, 125);
+      _worldController.setCameraTarget(_x * .35, .1, _z * .35);
+    } catch (_) {}
+  }
+
+  void _onSceneError(String error) {
+    _sceneLoadTimeout?.cancel();
+    if (mounted) setState(() => _sceneFailed = true);
   }
 
   @override
@@ -109,7 +127,10 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
           IconButton(
             tooltip: context.tr('Познакомиться с животными'),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => AnimalWorldScreen(ageBand: widget.ageBand, enable3D: widget.enable3D),
+              builder: (_) => AnimalWorldScreen(
+                ageBand: widget.ageBand,
+                enable3D: widget.enable3D,
+              ),
             )),
             icon: const Icon(Icons.pets_rounded),
           ),
@@ -134,35 +155,40 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
+                  const _WorldFallback(),
                   if (widget.enable3D && !_sceneFailed)
-                    Flutter3DViewer(
-                      src: 'assets/models/ground-hills.glb',
-                      controller: _worldController,
-                      activeGestureInterceptor: true,
-                      enableTouch: true,
-                      progressBarColor: Colors.transparent,
-                      onLoad: (_) {
-                        _sceneLoadTimeout?.cancel();
-                        try {
-                          _worldController.setCameraOrbit(18, 68, 125);
-                          _worldController.setCameraTarget(_x * .35, .1, _z * .35);
-                        } catch (_) {}
-                      },
-                      onError: (_) {
-                        _sceneLoadTimeout?.cancel();
-                        if (mounted) setState(() => _sceneFailed = true);
-                      },
-                    )
-                  else
-                    const _WorldFallback(),
+                    IgnorePointer(
+                      ignoring: !_sceneLoaded,
+                      child: Opacity(
+                        opacity: _sceneLoaded ? 1 : 0,
+                        child: Flutter3DViewer(
+                          src: 'assets/models/ground-hills.glb',
+                          controller: _worldController,
+                          activeGestureInterceptor: true,
+                          enableTouch: true,
+                          progressBarColor: Colors.transparent,
+                          onLoad: _onSceneLoaded,
+                          onError: _onSceneError,
+                        ),
+                      ),
+                    ),
                   Positioned(
                     top: 14,
                     left: 14,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .88), borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .88),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        child: Text(_place, style: const TextStyle(fontWeight: FontWeight.w900)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Text(
+                          _place,
+                          style: const TextStyle(fontWeight: FontWeight.w900),
+                        ),
                       ),
                     ),
                   ),
@@ -178,28 +204,51 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
                               assetPath: 'assets/models/character-male-a.glb',
                               enabled: !_sceneFailed,
                               animationName: _walking ? 'walk' : 'idle',
-                              rotationSpeed: 3,
-                              fallback: const MladshiyMascot(size: 96, mood: MascotMood.happy),
+                              fallback: const MladshiyMascot(
+                                size: 96,
+                                mood: MascotMood.happy,
+                              ),
                             )
-                          : const MladshiyMascot(size: 96, mood: MascotMood.happy),
+                          : const MladshiyMascot(
+                              size: 96,
+                              mood: MascotMood.happy,
+                            ),
                     ),
                   ),
                   Positioned(
                     bottom: 12,
                     right: 12,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .88), borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .88),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.all(6),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            IconButton(onPressed: () => _move(0, -.16), icon: const Icon(Icons.keyboard_arrow_up_rounded)),
-                            Row(mainAxisSize: MainAxisSize.min, children: [
-                              IconButton(onPressed: () => _move(-.16, 0), icon: const Icon(Icons.keyboard_arrow_left_rounded)),
-                              IconButton(onPressed: () => _move(0, .16), icon: const Icon(Icons.keyboard_arrow_down_rounded)),
-                              IconButton(onPressed: () => _move(.16, 0), icon: const Icon(Icons.keyboard_arrow_right_rounded)),
-                            ]),
+                            IconButton(
+                              onPressed: () => _move(0, -.16),
+                              icon: const Icon(Icons.keyboard_arrow_up_rounded),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  onPressed: () => _move(-.16, 0),
+                                  icon: const Icon(Icons.keyboard_arrow_left_rounded),
+                                ),
+                                IconButton(
+                                  onPressed: () => _move(0, .16),
+                                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                                ),
+                                IconButton(
+                                  onPressed: () => _move(.16, 0),
+                                  icon: const Icon(Icons.keyboard_arrow_right_rounded),
+                                ),
+                              ],
+                            ),
                           ],
                         ),
                       ),
@@ -210,7 +259,12 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Text(context.tr('Куда отправимся?'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+          Text(
+            context.tr('Куда отправимся?'),
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w900,
+                ),
+          ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -229,9 +283,14 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
             children: [
               Expanded(
                 child: FilledButton.icon(
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => AnimalWorldScreen(ageBand: widget.ageBand, enable3D: widget.enable3D),
-                  )),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AnimalWorldScreen(
+                        ageBand: widget.ageBand,
+                        enable3D: widget.enable3D,
+                      ),
+                    ),
+                  ),
                   icon: const Icon(Icons.pets_rounded),
                   label: Text(context.tr('Животные Луми')),
                 ),
@@ -239,9 +298,11 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => LearningScreen(ageBand: widget.ageBand),
-                  )),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => LearningScreen(ageBand: widget.ageBand),
+                    ),
+                  ),
                   icon: const Icon(Icons.menu_book_rounded),
                   label: Text(context.tr('Учиться')),
                 ),
@@ -250,7 +311,7 @@ class _LumiWorldScreenState extends State<LumiWorldScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            context.tr('Луми умеет ходить, останавливаться и ждать тебя. Вращай остров пальцем, чтобы рассмотреть его со всех сторон.'),
+            context.tr('Это первая версия острова: сейчас мы дорабатываем ходьбу Луми по поверхности и его настоящие движения.'),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -269,15 +330,43 @@ class _WorldFallback extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFBDE8F7), Color(0xFFE7F8E7), Color(0xFF9BD49D)],
+            colors: [
+              Color(0xFFBDE8F7),
+              Color(0xFFE7F8E7),
+              Color(0xFF9BD49D),
+            ],
           ),
         ),
         child: Stack(
           children: [
-            const Positioned(left: 14, top: 22, child: Icon(Icons.cloud_rounded, color: Colors.white, size: 70)),
-            const Positioned(right: 20, top: 62, child: Icon(Icons.cloud_rounded, color: Colors.white, size: 52)),
-            Positioned(left: 10, bottom: 28, child: Icon(Icons.forest_rounded, color: const Color(0xFF438B63).withValues(alpha: .8), size: 104)),
-            Positioned(right: 12, bottom: 18, child: Icon(Icons.castle_rounded, color: const Color(0xFF7C70B9).withValues(alpha: .8), size: 92)),
+            const Positioned(
+              left: 14,
+              top: 22,
+              child: Icon(Icons.cloud_rounded, color: Colors.white, size: 70),
+            ),
+            const Positioned(
+              right: 20,
+              top: 62,
+              child: Icon(Icons.cloud_rounded, color: Colors.white, size: 52),
+            ),
+            Positioned(
+              left: 10,
+              bottom: 28,
+              child: Icon(
+                Icons.forest_rounded,
+                color: const Color(0xFF438B63).withValues(alpha: .8),
+                size: 104,
+              ),
+            ),
+            Positioned(
+              right: 12,
+              bottom: 18,
+              child: Icon(
+                Icons.castle_rounded,
+                color: const Color(0xFF7C70B9).withValues(alpha: .8),
+                size: 92,
+              ),
+            ),
           ],
         ),
       );
