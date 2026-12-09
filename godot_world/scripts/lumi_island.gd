@@ -10,8 +10,8 @@ var _status_label: Label
 
 func _ready() -> void:
 	_build_environment()
-	_build_island()
 	_build_navigation()
+	_build_island()
 	_build_trees()
 	_build_player()
 	_build_hud()
@@ -34,6 +34,19 @@ func _build_environment() -> void:
 
 func _terrain_height(x: float, z: float) -> float:
 	return 0.42 * sin(x * 0.24) * cos(z * 0.19) + 0.16 * sin(z * 0.47)
+
+func _build_navigation() -> void:
+	_navigation_region = NavigationRegion3D.new()
+	_navigation_region.name = "IslandNavigation"
+	var nav_mesh = NavigationMesh.new()
+	nav_mesh.agent_radius = 0.42
+	nav_mesh.agent_height = 1.6
+	nav_mesh.cell_size = 0.25
+	nav_mesh.cell_height = 0.15
+	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nav_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_ROOT_NODE_CHILDREN
+	_navigation_region.navigation_mesh = nav_mesh
+	add_child(_navigation_region)
 
 func _build_island() -> void:
 	var vertices = PackedVector3Array()
@@ -71,7 +84,7 @@ func _build_island() -> void:
 	var terrain = MeshInstance3D.new()
 	terrain.name = "WalkableIsland"
 	terrain.mesh = mesh
-	add_child(terrain)
+	_navigation_region.add_child(terrain)
 	var ground_body = StaticBody3D.new()
 	ground_body.name = "TerrainCollision"
 	var ground_shape = CollisionShape3D.new()
@@ -79,7 +92,7 @@ func _build_island() -> void:
 	concave.set_faces(mesh.get_faces())
 	ground_shape.shape = concave
 	ground_body.add_child(ground_shape)
-	add_child(ground_body)
+	_navigation_region.add_child(ground_body)
 	var water = MeshInstance3D.new()
 	water.name = "Ocean"
 	var water_mesh = CylinderMesh.new()
@@ -94,19 +107,6 @@ func _build_island() -> void:
 	water.material_override = water_material
 	water.position.y = -1.55
 	add_child(water)
-
-func _build_navigation() -> void:
-	_navigation_region = NavigationRegion3D.new()
-	_navigation_region.name = "IslandNavigation"
-	var nav_mesh = NavigationMesh.new()
-	nav_mesh.agent_radius = 0.42
-	nav_mesh.agent_height = 1.6
-	nav_mesh.cell_size = 0.25
-	nav_mesh.cell_height = 0.15
-	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	nav_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_ROOT_NODE_CHILDREN
-	_navigation_region.navigation_mesh = nav_mesh
-	add_child(_navigation_region)
 
 func _build_trees() -> void:
 	var positions = [
@@ -131,7 +131,7 @@ func _build_trees() -> void:
 		visual.name = "TreeVisual"
 		visual.scale = Vector3.ONE * 1.15
 		tree.add_child(visual)
-		add_child(tree)
+		_navigation_region.add_child(tree)
 
 func _bake_navigation() -> void:
 	_navigation_region.bake_navigation_mesh()
