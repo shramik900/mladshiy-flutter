@@ -49,7 +49,7 @@ func _ready() -> void:
 	camera_pivot.add_child(camera)
 
 func _find_animations(root: Node) -> void:
-	_animation_player = root.find_child("*", true, false) as AnimationPlayer
+	_animation_player = _find_animation_player(root)
 	if _animation_player == null:
 		return
 	for animation_name in _animation_player.get_animation_list():
@@ -60,6 +60,15 @@ func _find_animations(root: Node) -> void:
 			_idle_animation = String(animation_name)
 	if not _idle_animation.is_empty():
 		_animation_player.play(_idle_animation)
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found = _find_animation_player(child)
+		if found != null:
+			return found
+	return null
 
 func set_touch_direction(direction: Vector2) -> void:
 	_touch_direction = direction.normalized()
@@ -95,7 +104,9 @@ func _physics_process(delta: float) -> void:
 			direction.y = 0
 			if direction.length() > 0.12:
 				desired = direction.normalized() * walk_speed
-	if navigation_agent.avoidance_enabled and desired.length() > 0.01:
+	if navigation_agent.avoidance_enabled:
+		# Submit a velocity every physics frame, including zero while idle,
+		# so the avoidance server never keeps an outdated movement request.
 		navigation_agent.set_velocity(desired)
 	else:
 		_apply_motion(desired, delta)
