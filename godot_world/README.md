@@ -17,7 +17,7 @@ files in assets/models.
 
 ## Run
 
-Open the repository root in Godot 4.x and run godot_world/scenes/lumi_island.tscn.
+From the repository root, run `bash tool/prepare_godot_assets.sh` once to fetch and verify the Kenney CC0 character atlas, then open the project in Godot 4.x and run `godot_world/scenes/lumi_island.tscn`. The preparation script pins the source revision and verifies the Git blob hash before placing the texture at the relative path expected by the GLB.
 
 ## Flutter integration status
 
@@ -34,5 +34,6 @@ shell until integration is tested on a physical Android device.
   walk/idle clips, this scene cannot invent skeletal animation; a verified,
   licensed rigged GLB with animation clips must be supplied.
 - The terrain navigation mesh is baked at runtime and may need offline baking
-  on slower Android hardware.
+  on slower Android hardware. Its voxel dimensions are aligned to the default
+  navigation map to avoid cell-height mismatch warnings.
 - Visual polish, island art direction, joystick UX, and full localization remain.
