@@ -177,6 +177,7 @@ func _build_animal_friends() -> void:
 		trigger_shape.shape = sphere
 		trigger_shape.position.y = 0.7
 		trigger.add_child(trigger_shape)
+		trigger.set_meta("animal_name", ANIMAL_NAMES[index])
 		trigger.body_entered.connect(_on_animal_approached.bind(ANIMAL_NAMES[index]))
 		friend.add_child(trigger)
 		add_child(friend)
@@ -276,6 +277,7 @@ func _create_station(title: String, world_position: Vector3, accent: Color, kind
 	trigger_shape.shape = trigger_sphere
 	trigger_shape.position.y = 0.8
 	trigger.add_child(trigger_shape)
+	trigger.set_meta("activity_title", title)
 	trigger.body_entered.connect(_on_station_approached.bind(title))
 	station.add_child(trigger)
 
@@ -342,6 +344,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		var origin = camera.project_ray_origin(event.position)
 		var direction = camera.project_ray_normal(event.position)
 		var query = PhysicsRayQueryParameters3D.create(origin, origin + direction * 100.0)
+		query.collide_with_areas = true
 		var hit = get_world_3d().direct_space_state.intersect_ray(query)
-		if hit.has("position") and is_instance_valid(_player):
-			_player.walk_to(hit.position)
+		if hit.is_empty() or not is_instance_valid(_player):
+			return
+		var target = hit.get("collider")
+		if target is Area3D and target.has_meta("activity_title"):
+			_status_label.text = "Открой игру: %s!" % target.get_meta("activity_title")
+			return
+		if target is Area3D and target.has_meta("animal_name"):
+			_status_label.text = "Познакомься: %s!" % target.get_meta("animal_name")
+			return
+		_player.walk_to(hit.position)
