@@ -1,0 +1,19 @@
+; Godot 4 project for the preschool island prototype.
+config_version=5
+[application]
+config/name="Mladshiy Lumi World"
+run/main_scene="res://godot_world/scenes/lumi_island.tscn"
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/handheld/orientation=1
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.65, 0.85, 0.94, 1)
+[input]
+move_forward={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":87)]}
+move_back={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":83)]}
+move_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65)]}
+move_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68)]}
