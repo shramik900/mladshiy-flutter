@@ -8,6 +8,7 @@ on:
       - 'project.godot'
       - 'godot_world/**'
       - 'assets/models/**'
+      - 'tool/prepare_godot_assets.sh'
       - '.github/workflows/godot-validation.yml'
   pull_request:
     paths:
@@ -40,6 +41,9 @@ jobs:
           chmod +x /tmp/godot/Godot_v4.7.2-stable_linux.x86_64
           ln -sf /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 /tmp/godot/godot
           echo "/tmp/godot" >> "$GITHUB_PATH"
+
+      - name: Prepare verified Kenney character texture
+        run: bash tool/prepare_godot_assets.sh
 
       - name: Import project assets and validate scripts
         run: godot --headless --editor --path . --import --quit
