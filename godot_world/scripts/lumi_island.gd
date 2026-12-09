@@ -39,10 +39,11 @@ func _build_navigation() -> void:
 	_navigation_region = NavigationRegion3D.new()
 	_navigation_region.name = "IslandNavigation"
 	var nav_mesh = NavigationMesh.new()
-	nav_mesh.agent_radius = 0.42
-	nav_mesh.agent_height = 1.6
+	nav_mesh.agent_radius = 0.5
+	nav_mesh.agent_height = 1.5
+	nav_mesh.agent_max_climb = 0.5
 	nav_mesh.cell_size = 0.25
-	nav_mesh.cell_height = 0.15
+	nav_mesh.cell_height = 0.25
 	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nav_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_ROOT_NODE_CHILDREN
 	_navigation_region.navigation_mesh = nav_mesh
